@@ -7,6 +7,7 @@ credentials (`auth.json`) and sessions, so only these files are managed:
 |------|--------|
 | `settings.json` | `home/dot_pi/agent/modify_settings.json` |
 | `AGENTS.md` | `home/dot_pi/agent/AGENTS.md` |
+| `extensions/deny-paths.ts` | `home/dot_pi/agent/extensions/deny-paths.ts` |
 
 `auth.json`, `sessions/`, `models-store.json` and `npm/` stay out; pi installs `packages` into
 `npm/` on its own. The herdr files below are generated, so they stay out too.
@@ -25,6 +26,21 @@ pi enables only `read`, `bash`, `edit` and `write` by default. `defaultTools` tu
 - An unauthenticated `defaultProvider` / `defaultModel` falls back silently. Check with
   `pi auth check --provider <name>`.
 - Global rules go in `~/.pi/agent/AGENTS.md`; a pi package cannot carry one.
+
+## Path deny
+
+pi has no permission settings, so `deny-paths.ts` mirrors `permissions.deny` and `ask` from
+`~/.claude/settings.json`. Keep the two lists in step by hand.
+
+- `read`, `write`, `edit`, `grep`, `find` and `ls` are blocked on `~/.ssh/`, `~/.config/gh/`,
+  `~/.kube/`, `~/.docker/config.json` and `~/.npmrc`; symlinks are resolved first.
+- `bash` is blocked when the command text names one of them through `~`, `$HOME` or the absolute
+  path (or a bare name when the cwd is home). A path built at runtime gets through: this guards
+  against accidents, it is not a sandbox.
+- `.env*` asks first, and is blocked when there is no UI (`pi -p`).
+- Subagents of `pi-extensible-workflows` load it too. `pi-subagents` foreground children do not load
+  ambient extensions, so switching to it needs the extension registered as a required child
+  extension.
 
 ## herdr
 

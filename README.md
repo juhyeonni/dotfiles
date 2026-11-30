@@ -14,7 +14,7 @@ Claude Code and pi run in herdr panes. Managed with [chezmoi](https://www.chezmo
 | Shell | zsh + Oh My Zsh | `dot_zshrc`, `dot_config/zsh/rc.d/` | [zsh](docs/zsh.md) |
 | Editor | nvim 0.12 (`vim.pack`) | `dot_config/nvim/` | [nvim](home/dot_config/nvim/README.md) |
 | Input source | Karabiner + Hammerspoon | `dot_config/karabiner/`, `dot_hammerspoon/` | [input-source](docs/input-source.md) |
-| Agents | Claude Code · pi | `dot_claude/` · pi is not managed | [claude](docs/claude-code.md) · [pi](docs/pi.md) |
+| Agents | Claude Code · pi | `dot_claude/` · `dot_pi/` | [claude](docs/claude-code.md) · [pi](docs/pi.md) |
 | git | git | `dot_gitconfig.tmpl`, `dot_config/git/ignore` | — |
 | Packages | Homebrew (mise on Intel) | `Brewfile`, `dot_config/mise/` | — |
 | Browser | Vimium link hint CSS | `vimium/` (repo root, not deployed) | [vimium](docs/vimium.md) |

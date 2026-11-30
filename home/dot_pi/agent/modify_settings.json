@@ -1,0 +1,14 @@
+#!/bin/sh
+# pi writes its own bookkeeping keys (lastChangelogVersion, extensionChangelogVersions) into
+# settings.json. Owning the whole file would make `chezmoi diff` noisy and reset them on apply, so
+# this merges only the keys below into whatever pi left there.
+current="$(cat)"
+[ -n "$current" ] || current='{}'
+printf '%s\n' "$current" | jq '. * {
+  "theme": "dark",
+  "defaultProvider": "anthropic",
+  "defaultModel": "claude-opus-4-8",
+  "defaultThinkingLevel": "medium",
+  "defaultTools": ["read", "bash", "edit", "write", "grep", "find", "ls"],
+  "packages": ["npm:pi-extensible-workflows", "npm:pi-web-access"]
+}'

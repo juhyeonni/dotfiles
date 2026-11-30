@@ -8,6 +8,7 @@ credentials (`auth.json`) and sessions, so only these files are managed:
 | `settings.json` | `home/dot_pi/agent/modify_settings.json` |
 | `AGENTS.md` | `home/dot_pi/agent/AGENTS.md` |
 | `extensions/deny-paths.ts` | `home/dot_pi/agent/extensions/deny-paths.ts` |
+| `extensions/statusline.ts` | `home/dot_pi/agent/extensions/statusline.ts` |
 
 `auth.json`, `sessions/`, `models-store.json` and `npm/` stay out; pi installs `packages` into
 `npm/` on its own. The herdr files below are generated, so they stay out too.
@@ -41,6 +42,14 @@ pi has no permission settings, so `deny-paths.ts` mirrors `permissions.deny` and
 - Subagents of `pi-extensible-workflows` load it too. `pi-subagents` foreground children do not load
   ambient extensions, so switching to it needs the extension registered as a required child
   extension.
+
+## Footer
+
+`statusline.ts` replaces the built-in footer with the layout of the Claude Code statusline
+(ccstatusline): `model | context | ⎇ branch | (+added,-deleted)` with the session cost on the right,
+in the 256-color indexes ccstatusline emits rather than the basic 16 colors. pi uses an API key, not
+a subscription, so cost takes the place of the 5h / weekly usage line. Extension statuses go on a
+second line. It only draws, so it adds no tokens.
 
 ## herdr
 

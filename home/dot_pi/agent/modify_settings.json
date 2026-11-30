@@ -7,7 +7,7 @@ current="$(cat)"
 printf '%s\n' "$current" | jq '. * {
   "theme": "dark",
   "defaultProvider": "anthropic",
-  "defaultModel": "claude-opus-4-8",
+  "defaultModel": "claude-sonnet-5-5",
   "defaultThinkingLevel": "medium",
   "defaultTools": ["read", "bash", "edit", "write", "grep", "find", "ls"],
   "packages": ["npm:pi-extensible-workflows", "npm:pi-web-access"]

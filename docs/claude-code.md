@@ -25,6 +25,15 @@ files tracked here and leaves the rest alone.
 Entries under `~/.claude/skills/` that link into `~/.agents/skills/` belong to another tool;
 chezmoi leaves them alone.
 
+## Status line
+
+`settings.json` points `statusLine` at `~/.bun/bin/ccstatusline`, a globally installed package.
+`bunx ccstatusline@latest` re-resolves the package on every render and takes ~0.75s; the installed
+binary takes ~0.3s. On a new machine `chezmoi apply` installs it through
+`home/run_onchange_after_install-ccstatusline.sh`, which needs [bun](https://bun.sh) and warns
+(without failing the apply) when bun is missing. To update, bump the version in that script, in
+both the header comment and the command: chezmoi reruns it when its content changes.
+
 ## herdr hook
 
 The SessionStart hook in `settings.json` runs `~/.claude/hooks/herdr-agent-state.sh`, which herdr

@@ -1,11 +1,9 @@
 {
   "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "FORCE_HYPERLINK": "1",
     "PONYTAIL_SUBAGENT_MATCHER": "^(?!.*verifier)"
   },
   "permissions": {
-    "defaultMode": "auto",
     "deny": [
       "Read(~/.ssh/**)",
       "Edit(~/.ssh/**)",
@@ -17,9 +15,10 @@
     "ask": [
       "Read(//**/.env*)",
       "Edit(//**/.env*)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
-  "model": "opus",
+  "model": "sonnet",
   "hooks": {
     "SessionStart": [
       {
@@ -64,7 +63,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "bunx ccstatusline@latest"
+    "command": "$HOME/.bun/bin/ccstatusline"
   },
   "enabledPlugins": {
     "context7@claude-plugins-official": true,
@@ -75,16 +74,15 @@
     "rust-analyzer-lsp@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
-    "clangd-lsp@claude-plugins-official": true,
     "clear-draft@juhyeonni": true,
-    "playwright@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true,
     "hookify@claude-plugins-official": true,
     "ponytail@ponytail": true,
     "macro-loop-band@juhyeonni": true,
     "macro-loop@juhyeonni": true,
     "humanizer@humanizer": true,
-    "impeccable@impeccable": true
+    "impeccable@impeccable": true,
+    "screenwriting@screenwriting-skills": true
   },
   "extraKnownMarketplaces": {
     "juhyeonni": {
@@ -110,13 +108,24 @@
         "source": "github",
         "repo": "blader/humanizer"
       }
+    },
+    "screenwriting-skills": {
+      "source": {
+        "source": "github",
+        "repo": "jtydhr88/screenwriting-skills"
+      }
     }
   },
   "alwaysThinkingEnabled": true,
   "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "cleanupPeriodDays": 30
 }

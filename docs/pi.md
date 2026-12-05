@@ -6,7 +6,7 @@ credentials (`auth.json`) and sessions, so only these files are managed:
 | File | Source |
 |------|--------|
 | `settings.json` | `home/dot_pi/agent/modify_settings.json` |
-| `AGENTS.md` | `home/dot_pi/agent/AGENTS.md` |
+| `AGENTS.md` | `home/dot_pi/agent/symlink_AGENTS.md.tmpl` — links to `~/.agents/AGENTS.md`, shared with Claude Code |
 | `extensions/deny-paths.ts` | `home/dot_pi/agent/extensions/deny-paths.ts` |
 | `extensions/statusline.ts` | `home/dot_pi/agent/extensions/statusline.ts` |
 
@@ -39,9 +39,8 @@ pi has no permission settings, so `deny-paths.ts` mirrors `permissions.deny` and
   path (or a bare name when the cwd is home). A path built at runtime gets through: this guards
   against accidents, it is not a sandbox.
 - `.env*` asks first, and is blocked when there is no UI (`pi -p`).
-- Subagents of `pi-extensible-workflows` load it too. `pi-subagents` foreground children do not load
-  ambient extensions, so switching to it needs the extension registered as a required child
-  extension.
+- `pi-subagents` foreground children do not load ambient extensions, so this extension does not cover
+  them unless it is registered as a required child extension.
 
 ## Footer
 

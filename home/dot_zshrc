@@ -12,6 +12,9 @@ command -v mise &> /dev/null && eval "$(mise activate zsh)"
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="nicoulaj"
 
+# chezmoi keeps this directory current (.chezmoiexternal.toml.tmpl); OMZ's own updater would fight it
+zstyle ':omz:update' mode disabled
+
 # Disable URL/path quoting magic on paste — prevents paste lag on older (Intel) machines
 DISABLE_MAGIC_FUNCTIONS=true
 

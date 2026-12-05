@@ -6,3 +6,19 @@
     url = "https://github.com/juhyeonni/MuxJK/raw/v0.1.0/fonts/MuxJK-{{ . }}.ttf"
 {{- end }}
 {{- end }}
+
+{{- /* Oh My Zsh and its custom plugins. Tracks master and refreshes weekly; OMZ's own updater is turned off in .zshrc so the two never fight over the directory. */}}
+{{- $omz := dict
+  ".oh-my-zsh" "ohmyzsh/ohmyzsh"
+  ".oh-my-zsh/custom/plugins/zsh-autosuggestions" "zsh-users/zsh-autosuggestions"
+  ".oh-my-zsh/custom/plugins/zsh-syntax-highlighting" "zsh-users/zsh-syntax-highlighting"
+  ".oh-my-zsh/custom/plugins/you-should-use" "MichaelAquilina/zsh-you-should-use"
+  ".oh-my-zsh/custom/plugins/zsh-bat" "fdellwing/zsh-bat"
+  ".oh-my-zsh/custom/plugins/fzf-tab" "Aloxaf/fzf-tab" }}
+{{- range $path, $repo := $omz }}
+[{{ $path | quote }}]
+    type = "archive"
+    url = "https://github.com/{{ $repo }}/archive/refs/heads/master.tar.gz"
+    stripComponents = 1
+    refreshPeriod = "168h"
+{{- end }}

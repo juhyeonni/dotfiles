@@ -5,19 +5,9 @@ zsh with [Oh My Zsh](https://ohmyz.sh/) and custom plugins. Config: `home/dot_zs
 
 ## Install
 
-chezmoi does not install Oh My Zsh or its plugins. The shell starts without them but loses
-completion and highlighting.
-
-```bash
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-
-ZC=~/.oh-my-zsh/custom/plugins
-git clone --depth 1 https://github.com/zsh-users/zsh-autosuggestions      $ZC/zsh-autosuggestions
-git clone --depth 1 https://github.com/zsh-users/zsh-syntax-highlighting  $ZC/zsh-syntax-highlighting
-git clone --depth 1 https://github.com/MichaelAquilina/zsh-you-should-use $ZC/you-should-use
-git clone --depth 1 https://github.com/fdellwing/zsh-bat                  $ZC/zsh-bat
-git clone --depth 1 https://github.com/Aloxaf/fzf-tab                     $ZC/fzf-tab
-```
+`chezmoi apply` downloads Oh My Zsh and the five custom plugins (`.chezmoiexternal.toml.tmpl`) and
+refreshes them weekly. They track `master`; `.zshrc` turns OMZ's own updater off so the two do not
+fight over the directory. Force a refresh with `chezmoi apply --refresh-externals`.
 
 `git` and `fzf` ship with Oh My Zsh. `fzf-tab` loads after `zsh-autosuggestions` and before
 `zsh-syntax-highlighting`. `ls` is `eza` when it is installed.

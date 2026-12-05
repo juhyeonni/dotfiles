@@ -13,7 +13,7 @@ Claude Code and pi run in herdr panes. Managed with [chezmoi](https://www.chezmo
 | Multiplexer | herdr | `dot_config/herdr/` | [herdr](docs/herdr.md) |
 | Shell | zsh + Oh My Zsh | `dot_zshrc`, `dot_config/zsh/rc.d/` | [zsh](docs/zsh.md) |
 | Editor | nvim 0.12 (`vim.pack`) | `dot_config/nvim/` | [nvim](home/dot_config/nvim/README.md) |
-| Input source | Karabiner + Hammerspoon | `dot_config/karabiner/`, `dot_hammerspoon/` | [input-source](docs/input-source.md) |
+| Input source | Karabiner + Ongeul | `dot_config/karabiner/`, `dot_hammerspoon/` | [input-source](docs/input-source.md) |
 | Agents | Claude Code · pi | `dot_claude/` · `dot_pi/` | [claude](docs/claude-code.md) · [pi](docs/pi.md) |
 | git | git | `dot_gitconfig.tmpl`, `dot_config/git/ignore` | — |
 | Packages | Homebrew (mise on Intel) | `Brewfile`, `dot_config/mise/` | — |
@@ -35,8 +35,8 @@ leading `.`, and `executable_` sets the execute bit. `docs/` is English only.
   Claude is working on.
 - Ghostty turns the macOS shortcuts `cmd+t` (new tab), `cmd+w` (close workspace) and `ctrl+tab`
   (next tab) into herdr prefix (`ctrl+a`) sequences.
-- `caps lock` toggles the input source between Korean and English, `right option` between Korean
-  and Japanese.
+- `caps lock` toggles Korean and English inside the Ongeul input method, `shift+cmd+space` goes to
+  Japanese and back to the mode you left.
 - zsh turns on only the runtimes that are installed. Each file in `rc.d/` does nothing when its
   target is missing.
 
@@ -58,8 +58,8 @@ What chezmoi does not do, in order:
    duplicates the existing one.
 3. Open nvim once so its plugins install, then run `:MasonInstall …`
    ([list](home/dot_config/nvim/REQUIREMENTS.md)).
-4. Grant Input Monitoring to Karabiner and Accessibility to Hammerspoon and Alfred (snippet
-   expansion needs it).
+4. Install Ongeul and grant Input Monitoring to Karabiner and Accessibility to Ongeul and Alfred
+   (snippet expansion needs it). See [input-source](docs/input-source.md#setup).
 5. Paste `vimium/link-hints.css` into Vimium's options page ([vimium](docs/vimium.md)).
 6. Open Alfred once, then run `chezmoi apply` again. `run_after_alfred-sync-folder.sh` points
    Alfred's sync folder at `alfred/`; Alfred writes there directly, so chezmoi does not deploy it

@@ -46,10 +46,9 @@ focus_pane_right = ["prefix+l", "ctrl+shift+l"]
 # `description` is the name shown in the prefix+? help instead of "custom command".
 # The "popup" label on the popup border is hardcoded by herdr and not configurable.
 # Project entry point (replaces sesh).
-# switch_ascii_input_source_in_prefix does not cover alt+s — it only switches to ASCII
-# *inside* prefix mode, and alt+s never goes through the prefix. Korean IME handling is
-# therefore done by forceEnglishKeys in hammerspoon init.lua (switches to English on press).
-# Left option only — Karabiner claims the right one as f17 (Korean/Japanese toggle).
+# No per-key English forcing here any more: Korean/English lives inside the Ongeul input method
+# (docs/input-source.md), and Ghostty sends ctrl+a / alt+s by physical key, so they reach herdr
+# in either mode.
 [[keys.command]]
 key = ["prefix+shift+s", "alt+s", "ctrl+alt+s"]
 type = "popup"
@@ -147,8 +146,10 @@ resume_agents_on_restore = true
 
 [experimental]
 kitty_graphics = true
-# Makes the prefix work on a Korean keyboard layout. No side effects.
-switch_ascii_input_source_in_prefix = true
+# Off since the switch to Ongeul: herdr's switch to an ASCII layout goes through the OS input source
+# API that leaves an app's text input client stale, and Ongeul switches the source back on its own.
+# Prefix keys typed in Korean mode are not verified; turn this back on if they stop registering.
+switch_ascii_input_source_in_prefix = false
 
 # Enable both when the IME candidate window fails to follow the cursor while typing Korean in Claude Code.
 # The cost is an extra visible cursor in e.g. vim normal mode, so the scope is narrowed to agents.

@@ -13,7 +13,7 @@ herdr pane 에 띄워 쓴다. [chezmoi](https://www.chezmoi.io/) 로 관리한�
 | 멀티플렉서 | herdr | `dot_config/herdr/` | [herdr](docs/herdr.md) |
 | 셸 | zsh + Oh My Zsh | `dot_zshrc`, `dot_config/zsh/rc.d/` | [zsh](docs/zsh.md) |
 | 에디터 | nvim 0.12 (`vim.pack`) | `dot_config/nvim/` | [nvim](home/dot_config/nvim/README.md) |
-| 입력 소스 | Karabiner + Hammerspoon | `dot_config/karabiner/`, `dot_hammerspoon/` | [input-source](docs/input-source.md) |
+| 입력 소스 | Karabiner + 온글 | `dot_config/karabiner/`, `dot_hammerspoon/` | [input-source](docs/input-source.md) |
 | 에이전트 | Claude Code · pi | `dot_claude/` · `dot_pi/` | [claude](docs/claude-code.md) · [pi](docs/pi.md) |
 | git | git | `dot_gitconfig.tmpl`, `dot_config/git/ignore` | — |
 | 패키지 | Homebrew (Intel 은 mise) | `Brewfile`, `dot_config/mise/` | — |
@@ -35,7 +35,8 @@ herdr pane 에 띄워 쓴다. [chezmoi](https://www.chezmoi.io/) 로 관리한�
   작업 제목이 뜬다.
 - Ghostty 가 macOS 단축키 `cmd+t` 새 탭, `cmd+w` workspace 닫기, `ctrl+tab` 다음 탭을 herdr
   prefix(`ctrl+a`) 시퀀스로 바꿔 보낸다.
-- 입력 소스는 `caps lock` 이 한/영, `right option` 이 한/일을 전환한다.
+- `caps lock` 은 온글 입력기 안에서 한/영을 전환하고, `shift+cmd+space` 는 일본어로 갔다가 떠나기 전 모드로
+  돌아온다.
 - zsh 는 깔린 런타임만 켠다. `rc.d/` 의 각 파일은 대상이 없으면 아무 일도 하지 않는다.
 
 ## 새 머신
@@ -56,8 +57,8 @@ chezmoi 가 하지 않는 일. 순서대로:
    기존 것과 겹치면 되돌린다.
 3. nvim 을 한 번 열어 플러그인을 깔고, `:MasonInstall …` 을 실행한다
    ([목록](home/dot_config/nvim/REQUIREMENTS.md)).
-4. Karabiner 에 입력 모니터링, Hammerspoon 과 Alfred 에 손쉬운 사용 권한을 준다 (Alfred 스니펫 자동 입력에
-   필요).
+4. 온글을 설치하고 Karabiner 에 입력 모니터링, 온글과 Alfred 에 손쉬운 사용 권한을 준다 (Alfred 스니펫
+   자동 입력에 필요). [input-source](docs/input-source.md#setup) 참고.
 5. `vimium/link-hints.css` 를 Vimium 옵션 페이지에 붙여넣는다 ([vimium](docs/vimium.md)).
 6. Alfred 를 한 번 연 뒤 `chezmoi apply` 를 다시 실행한다. `run_after_alfred-sync-folder.sh` 가
    Alfred sync folder 를 `alfred/` 로 지정한다. Alfred 가 그 폴더에 직접 쓰므로 chezmoi 는 배포하지

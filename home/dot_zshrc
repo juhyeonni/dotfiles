@@ -45,7 +45,6 @@ zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 # ====================
 # Aliases
 # ====================
-alias term="open -a WezTerm"
 alias vim="nvim"
 alias GW="cd ~/Workspace"
 alias GK="cd ~/Workspace/Kojin"
@@ -136,9 +135,3 @@ if [ -z "$HERDR_ENV" ]; then
   zle -N _close_shell
   bindkey '^AD' _close_shell
 fi
-
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=($HOME/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
-# End of Docker CLI completions

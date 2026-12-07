@@ -35,8 +35,8 @@ herdr pane 에 띄워 쓴다. [chezmoi](https://www.chezmoi.io/) 로 관리한�
   작업 제목이 뜬다.
 - Ghostty 가 macOS 단축키 `cmd+t` 새 탭, `cmd+w` workspace 닫기, `ctrl+tab` 다음 탭을 herdr
   prefix(`ctrl+a`) 시퀀스로 바꿔 보낸다.
-- `caps lock` 은 온글 입력기 안에서 한/영을 전환하고, `shift+cmd+space` 는 일본어로 갔다가 떠나기 전 모드로
-  돌아온다.
+- `caps lock` 은 온글 입력기 안에서 한/영을 전환하고, `shift+cmd+space` 는 일본어로 갔다가 한글로
+  돌아온다 (macism 사용).
 - zsh 는 깔린 런타임만 켠다. `rc.d/` 의 각 파일은 대상이 없으면 아무 일도 하지 않는다.
 
 ## 새 머신

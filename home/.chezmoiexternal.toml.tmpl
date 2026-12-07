@@ -5,6 +5,16 @@
     type = "file"
     url = "https://github.com/juhyeonni/MuxJK/raw/v0.1.0/fonts/MuxJK-{{ . }}.ttf"
 {{- end }}
+
+# macism, which Karabiner runs to switch between Ongeul and Japanese (docs/input-source.md).
+# Not from its Homebrew tap: that formula is stuck at 3.1.1, before the TSM-port switching this
+# setup depends on. Pinned to a release: bump the tag and both checksums to update.
+{{- $macism := dict "arm64" "36f367a206ce475840afed51fba0f9d286871cbb88cd2299f21801776bbf788b" "amd64" "b3a7dabc4ba49a51beab999d9ee8cc10bdeb3e0c5978a9cf917dd15a8e9147b5" }}
+[".local/bin/macism"]
+    type = "file"
+    url = "https://github.com/laishulu/macism/releases/download/v4.0.0/macism-{{ if eq .chezmoi.arch "arm64" }}arm64{{ else }}x86_64{{ end }}"
+    executable = true
+    checksum.sha256 = {{ index $macism .chezmoi.arch | quote }}
 {{- end }}
 
 {{- /* Oh My Zsh and its custom plugins. Tracks master and refreshes weekly; OMZ's own updater is turned off in .zshrc so the two never fight over the directory. */}}

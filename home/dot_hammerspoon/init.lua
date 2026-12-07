@@ -2,7 +2,7 @@
 --  Input Source
 -- ==============================================
 -- Korean/English switching now lives in the Ongeul input method (single input source, internal
--- mode toggle). Karabiner sends Shift+Space for Caps Lock and the OS-native 英数/かな keys for the
--- right option (see karabiner.json rules prefixed "[Ongeul]"). Ghostty is English-locked in Ongeul.
+-- mode toggle). Karabiner sends a right option tap (Ongeul's toggle) for Caps Lock, and
+-- shift+cmd+space switches to and from Japanese through macism (docs/input-source.md).
 -- Nothing is switched from Hammerspoon any more: TISSelectInputSource into a Korean source leaves
 -- the app's text input client stale (ime-switch project, measure/NOTES.md).

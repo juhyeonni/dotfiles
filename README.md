@@ -36,7 +36,7 @@ leading `.`, and `executable_` sets the execute bit. `docs/` is English only.
 - Ghostty turns the macOS shortcuts `cmd+t` (new tab), `cmd+w` (close workspace) and `ctrl+tab`
   (next tab) into herdr prefix (`ctrl+a`) sequences.
 - `caps lock` toggles Korean and English inside the Ongeul input method, `shift+cmd+space` goes to
-  Japanese and back to the mode you left.
+  Japanese and back to Korean (through macism).
 - zsh turns on only the runtimes that are installed. Each file in `rc.d/` does nothing when its
   target is missing.
 

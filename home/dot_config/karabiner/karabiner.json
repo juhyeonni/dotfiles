@@ -4,7 +4,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "[Ongeul] Cmd+Shift+Space: Japanese toggle that returns to the previous Ongeul mode (Korean or English)",
+                        "description": "[Ongeul] Cmd+Shift+Space: Ongeul <-> Japanese through macism (switches inside the focused app, so the switch sticks)",
                         "manipulators": [
                             {
                                 "type": "basic",
@@ -22,20 +22,14 @@
                                         "type": "input_source_if",
                                         "input_sources": [
                                             {
-                                                "input_source_id": "^io\\.github\\.hiking90\\.inputmethod\\.Ongeul$"
+                                                "language": "ja"
                                             }
                                         ]
                                     }
                                 ],
                                 "to": [
                                     {
-                                        "set_variable": {
-                                            "name": "ongeul_prev_mode",
-                                            "value": "korean"
-                                        }
-                                    },
-                                    {
-                                        "key_code": "japanese_kana"
+                                        "shell_command": "\"$HOME/.local/bin/macism\" io.github.hiking90.inputmethod.Ongeul"
                                     }
                                 ]
                             },
@@ -50,117 +44,16 @@
                                         ]
                                     }
                                 },
-                                "conditions": [
-                                    {
-                                        "type": "input_source_unless",
-                                        "input_sources": [
-                                            {
-                                                "language": "ja"
-                                            }
-                                        ]
-                                    }
-                                ],
                                 "to": [
                                     {
-                                        "set_variable": {
-                                            "name": "ongeul_prev_mode",
-                                            "value": "english"
-                                        }
-                                    },
-                                    {
-                                        "key_code": "japanese_kana"
+                                        "shell_command": "\"$HOME/.local/bin/macism\" com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese"
                                     }
                                 ]
-                            },
-                            {
-                                "type": "basic",
-                                "from": {
-                                    "key_code": "spacebar",
-                                    "modifiers": {
-                                        "mandatory": [
-                                            "command",
-                                            "shift"
-                                        ]
-                                    }
-                                },
-                                "conditions": [
-                                    {
-                                        "type": "input_source_if",
-                                        "input_sources": [
-                                            {
-                                                "language": "ja"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "type": "variable_if",
-                                        "name": "ongeul_prev_mode",
-                                        "value": "korean"
-                                    }
-                                ],
-                                "to": [
-                                    {
-                                        "key_code": "japanese_eisuu"
-                                    }
-                                ],
-                                "to_delayed_action": {
-                                    "to_if_invoked": [
-                                        {
-                                            "select_input_source": {
-                                                "input_source_id": "^io\\.github\\.hiking90\\.inputmethod\\.Ongeul$"
-                                            }
-                                        }
-                                    ],
-                                    "to_if_canceled": []
-                                },
-                                "parameters": {
-                                    "basic.to_delayed_action_delay_milliseconds": 300
-                                }
-                            },
-                            {
-                                "type": "basic",
-                                "from": {
-                                    "key_code": "spacebar",
-                                    "modifiers": {
-                                        "mandatory": [
-                                            "command",
-                                            "shift"
-                                        ]
-                                    }
-                                },
-                                "conditions": [
-                                    {
-                                        "type": "input_source_if",
-                                        "input_sources": [
-                                            {
-                                                "language": "ja"
-                                            }
-                                        ]
-                                    }
-                                ],
-                                "to": [
-                                    {
-                                        "key_code": "japanese_eisuu"
-                                    }
-                                ],
-                                "to_delayed_action": {
-                                    "to_if_invoked": [
-                                        {
-                                            "select_input_source": {
-                                                "input_source_id": "^io\\.github\\.hiking90\\.inputmethod\\.Ongeul\\.English$"
-                                            }
-                                        }
-                                    ],
-                                    "to_if_canceled": []
-                                },
-                                "parameters": {
-                                    "basic.to_delayed_action_delay_milliseconds": 300
-                                }
                             }
                         ]
                     },
                     {
-                        "description": "[Ongeul] Caps Lock: Shift+Space (Korean/English toggle inside Ongeul); in Japanese return to the previous Ongeul mode",
+                        "description": "[Ongeul] Caps Lock: right option tap (Ongeul's Korean/English toggle); in Japanese back to Ongeul (Korean) through macism",
                         "manipulators": [
                             {
                                 "type": "basic",
@@ -180,70 +73,13 @@
                                                 "language": "ja"
                                             }
                                         ]
-                                    },
-                                    {
-                                        "type": "variable_if",
-                                        "name": "ongeul_prev_mode",
-                                        "value": "korean"
                                     }
                                 ],
                                 "to": [
                                     {
-                                        "key_code": "japanese_eisuu"
+                                        "shell_command": "\"$HOME/.local/bin/macism\" io.github.hiking90.inputmethod.Ongeul"
                                     }
-                                ],
-                                "to_delayed_action": {
-                                    "to_if_invoked": [
-                                        {
-                                            "select_input_source": {
-                                                "input_source_id": "^io\\.github\\.hiking90\\.inputmethod\\.Ongeul$"
-                                            }
-                                        }
-                                    ],
-                                    "to_if_canceled": []
-                                },
-                                "parameters": {
-                                    "basic.to_delayed_action_delay_milliseconds": 300
-                                }
-                            },
-                            {
-                                "type": "basic",
-                                "from": {
-                                    "key_code": "caps_lock",
-                                    "modifiers": {
-                                        "optional": [
-                                            "any"
-                                        ]
-                                    }
-                                },
-                                "conditions": [
-                                    {
-                                        "type": "input_source_if",
-                                        "input_sources": [
-                                            {
-                                                "language": "ja"
-                                            }
-                                        ]
-                                    }
-                                ],
-                                "to": [
-                                    {
-                                        "key_code": "japanese_eisuu"
-                                    }
-                                ],
-                                "to_delayed_action": {
-                                    "to_if_invoked": [
-                                        {
-                                            "select_input_source": {
-                                                "input_source_id": "^io\\.github\\.hiking90\\.inputmethod\\.Ongeul\\.English$"
-                                            }
-                                        }
-                                    ],
-                                    "to_if_canceled": []
-                                },
-                                "parameters": {
-                                    "basic.to_delayed_action_delay_milliseconds": 300
-                                }
+                                ]
                             },
                             {
                                 "type": "basic",
@@ -257,10 +93,7 @@
                                 },
                                 "to": [
                                     {
-                                        "key_code": "spacebar",
-                                        "modifiers": [
-                                            "left_shift"
-                                        ]
+                                        "key_code": "right_option"
                                     }
                                 ]
                             }

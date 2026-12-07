@@ -22,6 +22,8 @@ vim.opt.inccommand = "split"
 vim.opt.ignorecase = true -- Case insensitive searching UNLESS /C or capital in search
 vim.opt.smarttab = true
 vim.opt.breakindent = true
+-- Wrapped list items line up with the item text, not the list marker (uses formatlistpat)
+vim.opt.breakindentopt = "list:-1"
 vim.opt.shiftwidth = 2
 vim.opt.tabstop = 2
 vim.opt.wrap = true

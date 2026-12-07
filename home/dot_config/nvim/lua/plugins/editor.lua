@@ -136,13 +136,9 @@ end, { desc = "Previous Todo Comment" })
 require("render-markdown").setup({
 	-- Show raw markup only on the cursor line (easier editing); render everything else
 	anti_conceal = { enabled = true },
-	-- Indent body text by heading level so the hierarchy reads like a document
-	indent = {
-		enabled = true,
-		per_level = 2, -- indent columns per level
-		skip_level = 1, -- do not indent body under H1 (keep the top level flat)
-		skip_heading = false,
-	},
+	-- Heading-level indent is off: it is virtual text, so wrapped lines fall back to column 0
+	-- and break the alignment.
+	indent = { enabled = false },
 	heading = {
 		sign = false,
 		icons = { "󰲡 ", "󰲣 ", "󰲥 ", "󰲧 ", "󰲩 ", "󰲫 " },

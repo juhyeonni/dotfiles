@@ -4,7 +4,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "[Ongeul] Cmd+Shift+Space: Ongeul <-> Japanese through macism (switches inside the focused app, so the switch sticks)",
+                        "description": "[Ongeul] Cmd+Shift+Space: Ongeul <-> Japanese through macism (switches inside the focused app, so the switch sticks); both directions check after 0.1 s and select again: Ongeul undoes a switch made within 0.6 s of its English toggle, and coming back after that it lands in English with a dead toggle",
                         "manipulators": [
                             {
                                 "type": "basic",
@@ -29,7 +29,7 @@
                                 ],
                                 "to": [
                                     {
-                                        "shell_command": "\"$HOME/.local/bin/macism\" io.github.hiking90.inputmethod.Ongeul"
+                                        "shell_command": "m=\"$HOME/.local/bin/macism\"; ko=io.github.hiking90.inputmethod.Ongeul; \"$m\" $ko; sleep 0.1; [ \"$(\"$m\")\" = $ko ] || \"$m\" $ko"
                                     }
                                 ]
                             },
@@ -46,7 +46,7 @@
                                 },
                                 "to": [
                                     {
-                                        "shell_command": "\"$HOME/.local/bin/macism\" com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese"
+                                        "shell_command": "m=\"$HOME/.local/bin/macism\"; ja=com.apple.inputmethod.Kotoeri.RomajiTyping.Japanese; \"$m\" $ja; sleep 0.1; [ \"$(\"$m\")\" = $ja ] || \"$m\" $ja"
                                     }
                                 ]
                             }
@@ -77,7 +77,7 @@
                                 ],
                                 "to": [
                                     {
-                                        "shell_command": "\"$HOME/.local/bin/macism\" io.github.hiking90.inputmethod.Ongeul"
+                                        "shell_command": "m=\"$HOME/.local/bin/macism\"; ko=io.github.hiking90.inputmethod.Ongeul; \"$m\" $ko; sleep 0.1; [ \"$(\"$m\")\" = $ko ] || \"$m\" $ko"
                                     }
                                 ]
                             },

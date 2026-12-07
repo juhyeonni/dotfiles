@@ -54,7 +54,8 @@ Tried and dropped:
 
 Ongeul's `rightOption` toggle survives a held space: a key down during the tap (space's key repeat
 included) toggles at once instead of cancelling (`suppressToggleModifier`, on by default).
-Ongeul's `capsLock` mode is out because it does not support Karabiner's virtual HID keyboard.
+Ongeul's `capsLock` mode is not used: it needs the Input Monitoring permission on top of
+Accessibility, and was not tried further.
 
 ## Why Ongeul
 
@@ -82,67 +83,56 @@ Ongeul keeps Korean and English in one input source, so there is no OS switch to
 - The old `caps_lock → f19` was in the profile's top level and in each keyboard under `devices[]`.
   Both are gone; a leftover device entry silently wins over a complex rule.
 - One keyboard (vendor 1133, product 49312) has `ignore: true`, so no rule applies to it.
-- `shell_command` runs `"$HOME/.local/bin/macism" <id>`. macism keeps a server
+- `shell_command` runs `"$HOME/.local/bin/macism" <id>`, then checks and selects again if needed
+  (see the Ongeul bug below). macism keeps a server
   (`macism --serve`, socket `~/.local/state/macism/sock`) after the first call, so later switches
   skip process startup.
 - Caps lock held with another key sends right option + that key, which Ongeul strips back to the
   plain key (`suppressToggleModifier`).
 
-## Open issue: English → Japanese within 0.6 s (Ongeul bug, in progress)
+## Ongeul bug: a switch within 0.6 s of the English toggle (worked around in Karabiner)
 
-Status as of 2026-12-07. Not reported upstream yet.
+Reported as [hiking90/ongeul#39](https://github.com/hiking90/ongeul/issues/39). The dead toggle
+described below has a fix in [#40](https://github.com/hiking90/ongeul/pull/40); the undone switch
+is still open.
 
-**Symptom.** Toggle Ongeul to English, keep typing, press `shift+cmd+space` within about 0.6 s of
-the last key: the menu bar flickers and you land back in Ongeul English instead of Japanese. From
-Korean mode, or after a pause, the switch works. macism is not at fault.
+After a toggle, Ongeul holds back the call that tells macOS about the new mode until 0.6 s after
+the last keystroke, because sending it at once stalls typing. When its session ends first, Ongeul
+sends the held call right then (`deactivateServer` → `flushSelectMode()`). If the session ended
+because another input source was chosen, that call re-selects Ongeul English over the new source.
+Measured on Ongeul master f1576fa (0.4.2 is the same here): toggle to English, pick Japanese 0.3 s
+later, and the switch is undone in 3/20 runs (Ghostty) to 6/8 runs (a test app). After 2 s it is
+0/8.
 
-**Cause.** After a toggle Ongeul defers `client.selectMode` (the menu bar / TIS sync) until
-0.6 s after the last keystroke (`selectModeIdleInterval`, hard-coded, restarted by every key). If
-the session deactivates first, `deactivateServer` calls `flushSelectMode()`, and that selectMode
-re-selects Ongeul English over the source macism just chose. The `isOngeulActiveInputSource()`
-guard added in Ongeul #38 catches only some of these, because TIS often still reads Ongeul at that
-moment.
+Leaving that way also leaves Ongeul marked as out of sync with macOS. Coming back then puts the
+menu bar on English with the engine on Korean, and the toggle key stops working (7/8 runs) until
+the next round trip through Japanese.
 
-**Measurements** (synthetic keys, a throwaway Ghostty window, 15 runs each):
+Both `macism` commands therefore select, wait 0.1 s, read the current source, and select again when
+it is not the one asked for. The second select always holds: the first one used up the held call.
 
-| Scenario | Ongeul master f1576fa | Patch below |
+| Toggle to English, 0.3 s later… | Select once | Select, check, select again |
 |---|---|---|
-| A. toggle to English, 0.3 s later macism → Japanese, type | 13/15 wrong | 0/15 wrong |
-| B. toggle to English, switch app and back within 0.6 s, type | 0/15 wrong | 14/15 wrong (Korean) |
-| C. toggle to English, wait 1 s, read TIS | 15/15 English | 0/15 English |
+| …go to Japanese, type | 6/8 wrong | 0/24 wrong (17 needed the second select) |
+| …go to Japanese, come back, toggle twice | 7/8 wrong | 0/12 wrong |
 
-The official 0.4.1 failed A 10/10. B was confirmed by hand: Korean → English → `cmd+tab` away and
-back within a second lands in Korean.
+When the second select is needed, the menu bar flickers once (Japanese → Ongeul → Japanese).
 
-**Patch tried** (`OngeulApp/Sources/OngeulInputController.swift`, `deactivateServer`):
+Patching Ongeul instead did not work out. Three variants were built and measured; each fixed the
+switch and broke something else:
 
-```diff
--        // 보류된 selectMode를 지금 호출 — 입력은 끝났으니 stall이 더 이상 의미 없다.
--        flushSelectMode()
-+        // 보류된 selectMode는 폐기한다. deactivate는 다른 입력 소스로의 전환 도중에도 오는데,
-+        // 이때 flush하면 Ongeul 모드가 방금 선택된 소스를 덮어쓴다. tisDirty가 남아 있으므로
-+        // 다음 activateServer가 모드 불일치를 보고 동기화한다.
-+        cancelSelectMode()
-```
+| Patch to `deactivateServer` | Breaks |
+|---|---|
+| Always drop the held call | Mode is lost on a quick app switch (14/15) |
+| Drop it when the frontmost app is unchanged | Mode is lost when moving to another field of the same app (4/5) and through a password field (5/5) |
+| Wait 30 ms, send it only if the source is still Ongeul | Mode is lost through a password field (5/5) |
 
-It fixes A and breaks B: on an app switch the flush is what records English, so dropping it lets
-the stale TIS (Korean) win when the app comes back. Why C breaks is not understood.
+The password field is the hard case: macOS seems to record the mode on entry and restore it on
+exit, so the held call has to go out at the moment the session ends, and at that moment nothing
+tells a source switch apart from a move to a password field.
 
-**Next idea, not built yet.** Flush on an app switch, drop on a source switch. At
-`deactivateServer` time an app switch has already changed
-`NSWorkspace.shared.frontmostApplication`; a source switch has not. So: drop the pending
-selectMode when the frontmost app is still `currentBundleId`, flush otherwise. macism's
-TemporaryWindow fallback steals focus and would look like an app switch; it only runs when the
-TSM request fails.
-
-**Testing a build.** `./scripts/build.sh` in a clone of hiking90/ongeul gives an ad-hoc signed
-`build/aarch64-apple-darwin/Ongeul.app`. Replace `/Library/Input Methods/Ongeul.app` with it
-(sudo), `pkill -x Ongeul`, then remove and re-add Ongeul in System Settings → Privacy & Security →
-Device Control and Data Access (formerly Accessibility): every ad-hoc build has a new signature.
-Revert by reinstalling the official pkg.
-
-**This machine right now** runs the patched ad-hoc build (scenario B broken). Reinstall the
-official pkg or a master build to get B back.
+An open "Update Available" alert in Ongeul blocks its main queue, so the held call never goes out
+on its own and the 0.6 s window never closes. Dismiss the alert, or measurements are meaningless.
 
 ## Known limits
 

@@ -1,0 +1,66 @@
+{
+  "alfredtheme" : {
+    "result" : {
+      "textSpacing" : 5,
+      "subtext" : {
+        "size" : 10,
+        "colorSelected" : "#9CABCAFF",
+        "font" : "Helvetica Neue",
+        "color" : "#727169FF"
+      },
+      "shortcut" : {
+        "size" : 12,
+        "colorSelected" : "#9CABCAFF",
+        "font" : "Helvetica Neue",
+        "color" : "#727169FF"
+      },
+      "backgroundSelected" : "#2D4F67FF",
+      "text" : {
+        "size" : 13,
+        "colorSelected" : "#E6E0C2FF",
+        "font" : "Helvetica Neue",
+        "color" : "#DCD7BAFF"
+      },
+      "iconPaddingHorizontal" : 8,
+      "roundness" : 4,
+      "paddingVertical" : 6,
+      "iconSize" : 24
+    },
+    "search" : {
+      "backgroundSelected" : "#00000000",
+      "paddingHorizontal" : 8,
+      "spacing" : 0,
+      "text" : {
+        "size" : 19,
+        "colorSelected" : "#DCD7BAFF",
+        "font" : "Helvetica Neue",
+        "color" : "#DCD7BAFF"
+      },
+      "background" : "#00000000",
+      "roundness" : 0,
+      "paddingVertical" : 12
+    },
+    "window" : {
+      "color" : "#1F1F28A6",
+      "paddingHorizontal" : 8,
+      "width" : 440,
+      "borderPadding" : 0,
+      "borderColor" : "#54546D00",
+      "blur" : 7,
+      "roundness" : 8,
+      "paddingVertical" : 5
+    },
+    "blurMode" : 2,
+    "credit" : "juhyeonlee",
+    "separator" : {
+      "color" : "#363646FF",
+      "thickness" : 1
+    },
+    "appearanceMode" : 0,
+    "scrollbar" : {
+      "color" : "#54546D00",
+      "thickness" : 2
+    },
+    "name" : "Kanagawa Wave Small"
+  }
+}

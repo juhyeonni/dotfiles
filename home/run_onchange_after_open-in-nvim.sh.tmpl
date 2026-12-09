@@ -9,11 +9,11 @@ set -e
 app="$HOME/Applications/OpenInNvim.app"
 id=local.open-in-nvim
 
-# Text-like files only. .sh/.zsh/.command stay with Ghostty (it runs them), .ts belongs to MPEG-TS video.
+# Text and source files. .sh/.zsh/.command stay with Ghostty, which runs them.
 # Extensions macOS already has a UTI for:
-known="md markdown txt yaml yml toml json ini cfg log"
-# Extensions with none (dynamic UTI): duti cannot target those, so the applet declares its own types.
-unknown="jsonc conf env lua vim"
+known="md markdown txt yaml yml toml json ini cfg log ndjson sql proto diff patch py js mjs tsx ts rb c h cpp hpp java swift php css"
+# Extensions with none (dynamic UTI): duti cannot target those (error -50), so the applet exports its own types.
+unknown="jsonc conf env lua vim rst adoc org mdx tex bib properties hcl tfvars jsonl graphql gql prisma cjs jsx go rs zig nix tf kt scss fish nu awk bats"
 
 mkdir -p "$HOME/Applications"
 rm -rf "$app"

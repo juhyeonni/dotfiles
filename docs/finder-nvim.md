@@ -24,13 +24,16 @@ file is one tab of the single `edit` workspace, and the tab closes when nvim exi
 
 ## Extensions
 
-`md markdown txt yaml yml toml json jsonc ini conf cfg env lua vim log`
+Text, config, markup, schema and source files, 60 in all. The lists are `known` and `unknown` in
+the build script. Start there to add or remove one.
 
-`.sh`, `.zsh` and `.command` stay with Ghostty, which runs them. `.ts` is MPEG-TS video. Files
-without an extension (`.zshrc`, `Makefile`) cannot be assigned with `duti`.
+`.sh`, `.zsh` and `.command` stay with Ghostty, which runs them. `.ts` is assigned too, although
+macOS maps it to MPEG-TS video; TypeScript is the likelier file here. Files whose whole name starts
+with a dot (`.gitignore`, `.envrc`, `.editorconfig`) and files without an extension (`Makefile`)
+have no extension for `duti` to target, so they are not covered.
 
 macOS has no UTI for `jsonc conf env lua vim`, and `duti` cannot target a dynamic UTI (error -50).
-The applet therefore exports its own types (`local.open-in-nvim.<ext>`) for those, and `duti`
+The applet therefore exports its own types (`local.open-in-nvim.<ext>`) for those (the `unknown` list), and `duti`
 assigns them. A change in `known` or `unknown` in the build script reruns it on the next
 `chezmoi apply`. LaunchServices can take a few seconds to show a new assignment in `duti -x <ext>`.
 

@@ -30,7 +30,10 @@ file is one tab of the single `edit` workspace, and the tab closes when nvim exi
   stopped session's saved layout is dropped the next time `open-in-nvim` runs.
 - Each file reuses a pane that sits at a bare shell prompt (a fresh session's first tab, the blank
   tab herdr opens after the last tab closes, tabs restored after a restart). Otherwise it creates a
-  tab. The pane runs `cd <dir> && nvim <file>; exit`, so quitting nvim closes the tab.
+  tab. The pane runs `cd <dir> && nvim <file>; exit`, so quitting nvim closes the tab. The command
+  is sent with `pane send-text` once the shell has set its pane title (its first prompt). Sending
+  earlier reached a shell that was still starting and typed a literal `ESC[200~` paste marker
+  (`zsh: bad pattern: [200~cd`).
 
 ## Extensions
 

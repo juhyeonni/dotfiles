@@ -17,6 +17,8 @@ attached() { pgrep -qf "herdr --session $session\$" }
 
 (( $# )) || exit 0
 
+# A session stopped by edit-quit.sh would restore its old tabs as blank shells; start clean.
+h workspace list &>/dev/null || $herdr session delete $session &>/dev/null || true
 if ! attached; then
   # Ghostty's own window command skips the interactive .zshrc, whose auto-attach would grab main.
   osascript - "${config:+env HERDR_CONFIG_PATH=$config }$herdr --session $session" <<'APPLESCRIPT' >/dev/null

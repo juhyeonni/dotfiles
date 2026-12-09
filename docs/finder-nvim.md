@@ -10,6 +10,7 @@ file is one tab of the single `edit` workspace, and the tab closes when nvim exi
 |------|------|
 | `home/dot_local/share/open-in-nvim/OpenInNvim.applescript` | Source of the applet. Its `on open` handler passes the files to the script. |
 | `home/dot_local/bin/executable_open-in-nvim` | Attaches or creates the `edit` session, then opens one tab per file. |
+| `home/dot_config/herdr/edit.toml.tmpl` | `config.toml` plus a hidden sidebar, for the `edit` session only. The script points herdr at it with `HERDR_CONFIG_PATH`. |
 | `home/run_onchange_after_open-in-nvim.sh.tmpl` | Builds `~/Applications/OpenInNvim.app` and assigns it to the extensions with `duti`. |
 
 ## How the script works
@@ -18,6 +19,9 @@ file is one tab of the single `edit` workspace, and the tab closes when nvim exi
   with the window command `herdr --session edit`. A window command skips `.zshrc`, whose
   auto-attach would otherwise connect the new window to `main`. `open -na Ghostty --args -e` did
   not start herdr at all.
+- The window command is `env HERDR_CONFIG_PATH=~/.config/herdr/edit.toml herdr --session edit`, so
+  the `edit` session has no sidebar (`prefix+b` still toggles it). The setting only applies when
+  the session's client starts; an already open `edit` window keeps its sidebar until it is closed.
 - Each file reuses a pane that sits at a bare shell prompt (a fresh session's first tab, the blank
   tab herdr opens after the last tab closes, tabs restored after a restart). Otherwise it creates a
   tab. The pane runs `cd <dir> && nvim <file>; exit`, so quitting nvim closes the tab.

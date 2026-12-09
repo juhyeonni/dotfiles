@@ -1,0 +1,4 @@
+# Config of the herdr "edit" session (see docs/finder-nvim.md), generated from config.toml with the
+# sidebar hidden: that session only holds one nvim tab per file. open-in-nvim points herdr at this
+# file through HERDR_CONFIG_PATH; edit config.toml, not this file.
+{{ include "dot_config/herdr/config.toml" | replace "\n[ui]\n" "\n[ui]\nsidebar_start_collapsed = true\nsidebar_collapsed_mode = \"hidden\"\n" -}}

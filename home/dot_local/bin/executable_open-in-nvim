@@ -7,6 +7,9 @@ setopt err_return
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 session=edit
+# The edit session hides the sidebar through its own config (generated from config.toml).
+config=$HOME/.config/herdr/edit.toml
+[[ -f $config ]] || config=
 herdr=$(command -v herdr) || exit 1
 h() { $herdr --session $session "$@" }
 # Matches clients only; the server runs as `herdr server`.
@@ -16,7 +19,7 @@ attached() { pgrep -qf "herdr --session $session\$" }
 
 if ! attached; then
   # Ghostty's own window command skips the interactive .zshrc, whose auto-attach would grab main.
-  osascript - "$herdr --session $session" <<'APPLESCRIPT' >/dev/null
+  osascript - "${config:+env HERDR_CONFIG_PATH=$config }$herdr --session $session" <<'APPLESCRIPT' >/dev/null
 on run argv
   tell application "Ghostty"
     set cfg to new surface configuration

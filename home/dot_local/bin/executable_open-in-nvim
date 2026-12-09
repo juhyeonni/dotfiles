@@ -1,0 +1,57 @@
+#!/bin/zsh
+# Open each file in nvim in its own tab of the dedicated herdr session "edit", leaving the
+# main session alone. The tab closes with nvim (`; exit`). The first tab of a fresh session
+# is reused, and so is the blank shell tab herdr opens after the last tab closes.
+emulate -L zsh
+setopt err_return
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+session=edit
+herdr=$(command -v herdr) || exit 1
+h() { $herdr --session $session "$@" }
+# Matches clients only; the server runs as `herdr server`.
+attached() { pgrep -qf "herdr --session $session\$" }
+
+(( $# )) || exit 0
+
+if ! attached; then
+  # Ghostty's own window command skips the interactive .zshrc, whose auto-attach would grab main.
+  osascript - "$herdr --session $session" <<'APPLESCRIPT' >/dev/null
+on run argv
+  tell application "Ghostty"
+    set cfg to new surface configuration
+    set command of cfg to item 1 of argv
+    new window with configuration cfg
+  end tell
+end run
+APPLESCRIPT
+fi
+for _ in {1..50}; do h workspace list &>/dev/null && break; sleep 0.2; done
+h workspace list &>/dev/null || { print -u2 "open-in-nvim: herdr session $session did not start"; exit 1 }
+
+# Print the first pane at a bare shell prompt that this run has not claimed yet.
+idle_pane() {
+  local id name
+  for id in $(h pane list | jq -r '.result.panes[].pane_id'); do
+    (( ${used[(Ie)$id]} )) && continue
+    name=$(h pane process-info --pane $id | jq -r '.result.process_info.foreground_processes[0].name')
+    [[ $name == (zsh|bash|fish|sh) ]] && { print $id; return }
+  done
+  return 1
+}
+
+used=()
+for file in "$@"; do
+  dir=${file:A:h}
+  cmd="cd ${(q)dir} && nvim ${(q)file}; exit"
+  pane=$(idle_pane) || pane=
+  if [[ -n $pane ]]; then
+    h tab rename "$(h pane get $pane | jq -r '.result.pane.tab_id')" ${file:t} >/dev/null
+  else
+    pane=$(h tab create --label ${file:t} --focus | jq -r '.result.root_pane.pane_id')
+  fi
+  used+=($pane)
+  h pane run $pane $cmd >/dev/null
+done
+
+open -a Ghostty

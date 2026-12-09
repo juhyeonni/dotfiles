@@ -1,0 +1,40 @@
+# Open files from Finder in nvim
+
+Double-clicking a text file in Finder opens it in nvim inside Ghostty, in a tab of a dedicated
+herdr session called `edit`. The `main` session is never touched and no workspace is added; every
+file is one tab of the single `edit` workspace, and the tab closes when nvim exits.
+
+## Pieces
+
+| File | Role |
+|------|------|
+| `home/dot_local/share/open-in-nvim/OpenInNvim.applescript` | Source of the applet. Its `on open` handler passes the files to the script. |
+| `home/dot_local/bin/executable_open-in-nvim` | Attaches or creates the `edit` session, then opens one tab per file. |
+| `home/run_onchange_after_open-in-nvim.sh.tmpl` | Builds `~/Applications/OpenInNvim.app` and assigns it to the extensions with `duti`. |
+
+## How the script works
+
+- No client attached to `edit`: it opens a Ghostty window through Ghostty's AppleScript interface
+  with the window command `herdr --session edit`. A window command skips `.zshrc`, whose
+  auto-attach would otherwise connect the new window to `main`. `open -na Ghostty --args -e` did
+  not start herdr at all.
+- Each file reuses a pane that sits at a bare shell prompt (a fresh session's first tab, the blank
+  tab herdr opens after the last tab closes, tabs restored after a restart). Otherwise it creates a
+  tab. The pane runs `cd <dir> && nvim <file>; exit`, so quitting nvim closes the tab.
+
+## Extensions
+
+`md markdown txt yaml yml toml json jsonc ini conf cfg env lua vim log`
+
+`.sh`, `.zsh` and `.command` stay with Ghostty, which runs them. `.ts` is MPEG-TS video. Files
+without an extension (`.zshrc`, `Makefile`) cannot be assigned with `duti`.
+
+macOS has no UTI for `jsonc conf env lua vim`, and `duti` cannot target a dynamic UTI (error -50).
+The applet therefore exports its own types (`local.open-in-nvim.<ext>`) for those, and `duti`
+assigns them. A change in `known` or `unknown` in the build script reruns it on the next
+`chezmoi apply`. LaunchServices can take a few seconds to show a new assignment in `duti -x <ext>`.
+
+## Setup
+
+`brew install duti` (it is in the Brewfile), then `chezmoi apply`. The first double-click may ask
+for permission to control Ghostty.

@@ -14,6 +14,7 @@ herdr pane 에 띄워 쓴다. [chezmoi](https://www.chezmoi.io/) 로 관리한�
 | 셸 | zsh + Oh My Zsh | `dot_zshrc`, `dot_config/zsh/rc.d/` | [zsh](docs/zsh.md) |
 | 에디터 | nvim 0.12 (`vim.pack`) | `dot_config/nvim/` | [nvim](home/dot_config/nvim/README.md) |
 | 입력 소스 | Karabiner + 온글 | `dot_config/karabiner/`, `dot_hammerspoon/` | [input-source](docs/input-source.md) |
+| Finder → nvim | AppleScript 애플릿 + herdr `edit` 세션 | `dot_local/bin/`, `dot_local/share/open-in-nvim/` | [finder-nvim](docs/finder-nvim.md) |
 | 에이전트 | Claude Code · pi | `dot_claude/` · `dot_pi/` | [claude](docs/claude-code.md) · [pi](docs/pi.md) |
 | git | git | `dot_gitconfig.tmpl`, `dot_config/git/ignore` | — |
 | 패키지 | Homebrew (Intel 은 mise) | `Brewfile`, `dot_config/mise/` | — |

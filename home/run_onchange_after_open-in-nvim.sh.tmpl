@@ -1,0 +1,46 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# Build ~/Applications/OpenInNvim.app, the Finder double-click target for text files, and make it
+# the default app for the extensions below. chezmoi reruns this when the applet source or the list
+# changes. Deployed copy of the applet source:
+# {{ include "dot_local/share/open-in-nvim/OpenInNvim.applescript" | sha256sum }}
+set -e
+
+app="$HOME/Applications/OpenInNvim.app"
+id=local.open-in-nvim
+
+# Text-like files only. .sh/.zsh/.command stay with Ghostty (it runs them), .ts belongs to MPEG-TS video.
+# Extensions macOS already has a UTI for:
+known="md markdown txt yaml yml toml json ini cfg log"
+# Extensions with none (dynamic UTI): duti cannot target those, so the applet declares its own types.
+unknown="jsonc conf env lua vim"
+
+mkdir -p "$HOME/Applications"
+rm -rf "$app"
+osacompile -o "$app" "$HOME/.local/share/open-in-nvim/OpenInNvim.applescript"
+
+# No Dock icon bounce while the applet hands the files to the shell script.
+plist="$app/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :CFBundleIdentifier string $id" "$plist"
+/usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$plist"
+types=
+for ext in $unknown; do
+  types="$types${types:+,}{\"UTTypeIdentifier\":\"$id.$ext\",\"UTTypeDescription\":\".$ext file\",\"UTTypeConformsTo\":[\"public.plain-text\"],\"UTTypeTagSpecification\":{\"public.filename-extension\":[\"$ext\"]}}"
+done
+plutil -insert UTExportedTypeDeclarations -json "[$types]" "$plist"
+# Editing Info.plist invalidates the signature osacompile put on the bundle.
+codesign --force --sign - "$app"
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
+
+# duti ships in the Brewfile; skip quietly where it is missing (Intel Macs without Homebrew bottles).
+command -v duti >/dev/null || { echo "duti not found; skipping default-app assignment" >&2; exit 0; }
+
+for ext in $known; do
+  duti -s "$id" ".$ext" all
+done
+for ext in $unknown; do
+  duti -s "$id" "$id.$ext" all
+done
+# Markdown has a declared UTI that outranks the bare extension.
+duti -s "$id" net.daringfireball.markdown all
+{{ end -}}

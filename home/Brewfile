@@ -17,6 +17,7 @@ unless Hardware::CPU.intel?
   brew "git-lfs"
   brew "gh"
   brew "mas"
+  brew "duti"
 end
 
 cask "ghostty"

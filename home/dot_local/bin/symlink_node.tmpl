@@ -1,0 +1,5 @@
+{{- /* Agents started by launchd (claude remote-control) get a PATH with ~/.local/bin but without
+fnm's shell setup, so hooks that exec `node` fail with ENOENT. Interactive shells are unaffected:
+fnm and mise prepend their own node later. Empty output (no fnm default) removes the link. */ -}}
+{{- $node := joinPath .chezmoi.homeDir ".local/share/fnm/aliases/default/bin/node" -}}
+{{- if stat $node }}{{ $node }}{{ end -}}

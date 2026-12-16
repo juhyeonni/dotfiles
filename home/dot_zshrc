@@ -58,12 +58,26 @@ alias :q="exit"
 alias cld="claude --dangerously-skip-permissions"
 alias ccc="claude"
 alias ccu="bunx ccusage@latest"   # Claude Code token/cost breakdown
+
+# Minimal Claude Code, close to what pi loads (~13k tokens per turn instead of ~45k).
+# User settings still load, so deny rules, hooks and the statusline keep working. Dropped: MCP
+# servers and claude.ai connectors, plugins, bundled and claude.ai-synced skills, extra tools.
+# The plugin list is read at launch so that a newly installed plugin is turned off too.
+ccm() {
+  local off
+  off=$(jq -c '{enabledPlugins: ((.enabledPlugins // {}) | map_values(false)),
+    disableBundledSkills: true, syncClaudeAiSkills: false, syncClaudeAiPlugins: false}' \
+    ~/.claude/settings.json) || return
+  # --tools takes several values, so another flag must follow it before "$@"
+  claude --tools Bash,Read,Edit,Write,Agent,Skill,WebSearch,WebFetch \
+    --strict-mcp-config --settings "$off" "$@"
+}
 alias clr="clear"
 
 alias python='python3'
 
 # eza (modern ls) — replaces ls only when installed
-if command -v eza &> /dev/null; then
+if [[ -o interactive ]] && command -v eza &> /dev/null; then
   alias ls="eza --icons --group-directories-first"
   alias ll="eza -la --icons --git --group-directories-first"
   alias la="eza -a --icons --group-directories-first"

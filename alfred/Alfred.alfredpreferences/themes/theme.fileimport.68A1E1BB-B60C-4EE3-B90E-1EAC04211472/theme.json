@@ -14,7 +14,7 @@
         "font" : "Helvetica",
         "color" : "#FBFDFD00"
       },
-      "backgroundSelected" : "#FBFDFD18",
+      "backgroundSelected" : "#FBFDFD16",
       "text" : {
         "size" : 13,
         "colorSelected" : "#FCFEFFFF",
@@ -46,16 +46,17 @@
       "width" : 440,
       "borderPadding" : 0,
       "borderColor" : "#24242B00",
-      "blur" : 0,
+      "blur" : 40,
       "roundness" : 8,
       "paddingVertical" : 5
     },
+    "blurMode" : 2,
     "credit" : "Superoutman",
-    "visualEffectMode" : 2,
     "separator" : {
       "color" : "#F8FCFF00",
       "thickness" : 7
     },
+    "appearanceMode" : 0,
     "scrollbar" : {
       "color" : "#D4D4D400",
       "thickness" : 2

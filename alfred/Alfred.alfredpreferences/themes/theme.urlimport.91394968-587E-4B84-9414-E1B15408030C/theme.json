@@ -1,0 +1,67 @@
+{
+  "alfredtheme" : {
+    "search" : {
+      "backgroundSelected" : "#FFFFFF40",
+      "paddingHorizontal" : 18,
+      "spacing" : 8,
+      "text" : {
+        "size" : 24,
+        "colorSelected" : "#FFFFFFFF",
+        "font" : "Helvetica Neue",
+        "color" : "#FFFFFFFF"
+      },
+      "background" : "#00000000",
+      "roundness" : 20,
+      "paddingVertical" : 6
+    },
+    "window" : {
+      "color" : "#FFFFFF0A",
+      "paddingHorizontal" : 8,
+      "width" : 640,
+      "borderPadding" : 0,
+      "borderColor" : "#FFFFFF40",
+      "blur" : 0,
+      "roundness" : 30,
+      "paddingVertical" : 10
+    },
+    "credit" : "Enrico Müller",
+    "blurMode" : 0,
+    "visualEffectMode" : 2,
+    "result" : {
+      "textSpacing" : 5,
+      "subtext" : {
+        "size" : 16,
+        "colorSelected" : "#B5D5FFFF",
+        "font" : "Helvetica Neue Light",
+        "color" : "#FFFFFF8C"
+      },
+      "shortcut" : {
+        "size" : 13,
+        "colorSelected" : "#FFFFFFFF",
+        "font" : "Helvetica Neue Light",
+        "color" : "#FFFFFF80"
+      },
+      "backgroundSelected" : "#3B87F5F2",
+      "text" : {
+        "size" : 18,
+        "colorSelected" : "#FFFFFFFF",
+        "font" : "Helvetica Neue",
+        "color" : "#FFFFFFFF"
+      },
+      "iconPaddingHorizontal" : 14,
+      "roundness" : 22,
+      "paddingVertical" : 10,
+      "iconSize" : 40
+    },
+    "appearanceMode" : 2,
+    "separator" : {
+      "color" : "#00000000",
+      "thickness" : 0
+    },
+    "scrollbar" : {
+      "color" : "#00000000",
+      "thickness" : 0
+    },
+    "name" : "Spotlight Golden Gate Dark"
+  }
+}

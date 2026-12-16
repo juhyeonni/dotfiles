@@ -20,6 +20,7 @@ Notes live in `~/second-brain`; use the `personal-notes` skill to search them.
 
 # Web access
 
+- Firecrawl tools are deferred. Load the official and the Jetson set in the same tool search.
 - Prefer the official Firecrawl MCP (its `firecrawl_scrape` requires `objective`). On a credit or quota error
   (402/429) or when credits run low, retry with the Jetson Firecrawl MCP, which rejects `objective`. The same
   applies when `fetch_content` / `web_search` fail because of Firecrawl credits.

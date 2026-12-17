@@ -21,6 +21,27 @@
     "defaultMode": "auto"
   },
   "model": "sonnet",
+  "skillOverrides": {
+    "algorithmic-art": "name-only",
+    "android-widget-builder": "name-only",
+    "built-in-browser": "name-only",
+    "chrome-browser": "name-only",
+    "anthropic-skills:computer-use": "name-only",
+    "anthropic-skills:deep-research": "name-only",
+    "docs": "name-only",
+    "docx": "name-only",
+    "google-workspace": "name-only",
+    "import-memory": "name-only",
+    "iphone-widget-builder": "name-only",
+    "learn": "name-only",
+    "mcp-builder": "name-only",
+    "morning": "name-only",
+    "pdf": "name-only",
+    "pptx": "name-only",
+    "skill-creator": "name-only",
+    "web-artifacts-builder": "name-only",
+    "xlsx": "name-only"
+  },
   "hooks": {
     "SessionStart": [
       {
@@ -90,7 +111,6 @@
     "claude-md-management@claude-plugins-official": false,
     "hookify@claude-plugins-official": false,
     "macro-loop@juhyeonni": true,
-    "humanizer@humanizer": true,
     "impeccable@impeccable": false,
     "screenwriting@screenwriting-skills": false,
     "baton@juhyeonni": true,
@@ -119,12 +139,6 @@
       "source": {
         "source": "github",
         "repo": "pbakaus/impeccable"
-      }
-    },
-    "humanizer": {
-      "source": {
-        "source": "github",
-        "repo": "blader/humanizer"
       }
     },
     "screenwriting-skills": {
@@ -181,26 +195,5 @@
       "**Org-specific CLIs**: None configured — repo uses chezmoi, herdr, and standard dev tooling (brew, git, npm/pnpm/bun, tailscale) per personal workflow, not org-specific"
     ]
   },
-  "voiceEnabled": true,
-  "skillOverrides": {
-    "algorithmic-art": "name-only",
-    "android-widget-builder": "name-only",
-    "built-in-browser": "name-only",
-    "chrome-browser": "name-only",
-    "anthropic-skills:computer-use": "name-only",
-    "anthropic-skills:deep-research": "name-only",
-    "docs": "name-only",
-    "docx": "name-only",
-    "google-workspace": "name-only",
-    "import-memory": "name-only",
-    "iphone-widget-builder": "name-only",
-    "learn": "name-only",
-    "mcp-builder": "name-only",
-    "morning": "name-only",
-    "pdf": "name-only",
-    "pptx": "name-only",
-    "skill-creator": "name-only",
-    "web-artifacts-builder": "name-only",
-    "xlsx": "name-only"
-  }
+  "voiceEnabled": true
 }

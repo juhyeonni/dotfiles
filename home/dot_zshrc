@@ -59,18 +59,28 @@ alias cld="claude --dangerously-skip-permissions"
 alias ccc="claude"
 alias ccu="bunx ccusage@latest"   # Claude Code token/cost breakdown
 
-# Minimal Claude Code, close to what pi loads (~13k tokens per turn instead of ~45k).
-# User settings still load, so deny rules, hooks and the statusline keep working. Dropped: MCP
-# servers and claude.ai connectors, plugins, bundled and claude.ai-synced skills, extra tools.
-# The plugin list is read at launch so that a newly installed plugin is turned off too.
+# Minimal Claude Code. First request: ~31k tokens, of which ~12k are the kept plugins and their tools
+# (measured 2026-12-18 with `ccm -p` on Haiku).
+# User settings still load, so deny rules, hooks and the statusline keep working. Dropped: claude.ai
+# connectors, bundled and claude.ai-synced skills, extra tools, and every plugin not in `keep`. Kept as
+# deferred MCP servers (ToolSearch loads them on demand): Firecrawl, Jetson Firecrawl and context7.
+# The plugin list is read at launch so that a newly installed plugin is turned off too. The Firecrawl
+# entries come from the account's .claude.json, which keeps the Jetson host out of this repo.
 ccm() {
-  local off
-  off=$(jq -c '{enabledPlugins: ((.enabledPlugins // {}) | map_values(false)),
+  local off mcp cfg=${CLAUDE_CONFIG_DIR:-$HOME/.claude-accounts/$(<$HOME/.claude-accounts/.default)}/.claude.json
+  local keep='["macro-loop@juhyeonni","baton@juhyeonni","clear-draft@juhyeonni","context7@claude-plugins-official"]'
+  off=$(jq -c --argjson keep "$keep" '{enabledPlugins: ((.enabledPlugins // {})
+    | with_entries(.key as $k | .value = any($keep[]; . == $k))),
     disableBundledSkills: true, syncClaudeAiSkills: false, syncClaudeAiPlugins: false}' \
     ~/.claude/settings.json) || return
-  # --tools takes several values, so another flag must follow it before "$@"
-  claude --tools Bash,Read,Edit,Write,Agent,Skill,WebSearch,WebFetch \
-    --strict-mcp-config --settings "$off" "$@"
+  mcp=$(jq -c '{mcpServers: ((.mcpServers // {})
+    | with_entries(select(.key | test("firecrawl")) | .value.alwaysLoad = false))
+    + {context7: {type: "http", url: "https://mcp.context7.com/mcp", alwaysLoad: false}}}' "$cfg") || return
+  # --tools and --mcp-config take several values, so another flag must follow each before "$@"
+  # The second line of tools is what the kept plugins call
+  claude --tools Bash,Read,Edit,Write,Agent,Skill,WebSearch,WebFetch,ToolSearch,\
+AskUserQuestion,Workflow,EnterWorktree,ExitWorktree,TaskCreate,TaskUpdate,TaskList,TaskGet,Glob,Grep \
+    --strict-mcp-config --mcp-config "$mcp" --settings "$off" "$@"
 }
 alias clr="clear"
 

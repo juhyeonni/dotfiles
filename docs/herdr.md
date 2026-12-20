@@ -11,9 +11,9 @@ The prefix is `ctrl+a`. Modifiers pick the target: **shift = workspace, alt = ag
 | Key | Action |
 |-----|--------|
 | `prefix+v` · `prefix+s` / `prefix+minus` | Split pane |
-| `prefix+hjkl` · `ctrl+shift+hjkl` | Move between panes |
+| `prefix+h/l` · `ctrl+shift+hjkl` | Move between panes |
 | `prefix+1..9` · `prefix+n/p` · `prefix+ctrl+h/l` · `ctrl+alt+h/l` | Tabs |
-| `prefix+shift+1..9` · `prefix+shift+j/k` | Workspaces |
+| `prefix+shift+1..9` · `prefix+j/k` · `prefix+shift+j/k` | Workspaces |
 | `prefix+alt+1..9` · `prefix+alt+j/k` | Agents |
 | `prefix+shift+v` · `prefix+alt+v` | Break a pane into a new tab · join it into another tab |
 | `prefix+shift+e` | Close every other pane in the tab |

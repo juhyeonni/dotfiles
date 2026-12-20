@@ -16,8 +16,8 @@ settings = "prefix+comma"                        # moved here after giving up pr
 # Keep the numbering consistent: prefix+1..9 = tab, prefix+shift+1..9 = space.
 # The sidebar is a vertical list, so j/k match the direction of travel.
 # Tab switching is carried over verbatim from tmux's `bind -r C-h/C-l select-window`.
-# Pane switching (prefix+hjkl) already matches tmux by default, so it is untouched —
-# giving tabs the same h/l would collide with panes, so tabs add ctrl.
+# prefix+j/k go to spaces, not panes, so switching spaces needs no shift.
+# prefix+h/l stay on panes, so tabs add ctrl to avoid colliding with them.
 #
 # herdr has no equivalent of tmux's `bind -r` (repeat). Every prefix binding needs
 # the prefix retyped, so prefix-less ctrl+alt+h/l is kept alongside for repeat presses.
@@ -26,8 +26,8 @@ previous_tab = ["prefix+p", "prefix+ctrl+h", "ctrl+alt+h"]
 next_tab = ["prefix+n", "prefix+ctrl+l", "ctrl+alt+l"]
 
 switch_workspace = "prefix+shift+1..9"
-previous_workspace = "prefix+shift+k"
-next_workspace = "prefix+shift+j"
+previous_workspace = ["prefix+k", "prefix+shift+k"]
+next_workspace = ["prefix+j", "prefix+shift+j"]
 
 # Agent switching — also empty by default. Navigate mode (prefix+g) draws a cursor in
 # the sidebar, but its motion keys only cover workspaces and panes, never the agents row.
@@ -36,11 +36,12 @@ focus_agent = "prefix+alt+1..9"
 previous_agent = "prefix+alt+k"
 next_agent = "prefix+alt+j"
 
-# Prefix-less pane focus, borrowed from craftzdog. The prefix+hjkl defaults stay in each list.
+# Prefix-less pane focus, borrowed from craftzdog. prefix+h/l stay too;
+# prefix+j/k belong to spaces, so up/down between panes is ctrl+shift only.
 # Direct bindings are swallowed by herdr, so a program in the pane (nvim) never sees ctrl+shift+hjkl.
 focus_pane_left = ["prefix+h", "ctrl+shift+h"]
-focus_pane_down = ["prefix+j", "ctrl+shift+j"]
-focus_pane_up = ["prefix+k", "ctrl+shift+k"]
+focus_pane_down = "ctrl+shift+j"
+focus_pane_up = "ctrl+shift+k"
 focus_pane_right = ["prefix+l", "ctrl+shift+l"]
 
 # `description` is the name shown in the prefix+? help instead of "custom command".
@@ -148,7 +149,7 @@ resume_agents_on_restore = true
 kitty_graphics = true
 # Off since the switch to Ongeul: herdr's switch to an ASCII layout goes through the OS input source
 # API that leaves an app's text input client stale, and Ongeul switches the source back on its own.
-# Prefix keys typed in Korean mode are not verified; turn this back on if they stop registering.
+# Karabiner puts Ongeul in English on ctrl+a instead (docs/input-source.md).
 switch_ascii_input_source_in_prefix = false
 
 # Enable both when the IME candidate window fails to follow the cursor while typing Korean in Claude Code.

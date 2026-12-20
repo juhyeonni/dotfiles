@@ -67,6 +67,9 @@ keybind = cmd+shift+r=reload_config
 # Keep the prefix working while the Korean IME is active: ignore layout/IME and match the
 # physical key position (W3C KeyA)
 keybind = ctrl+key_a=text:\x01
+# Karabiner sends this right before ctrl+a: Ongeul takes it as Vim's ctrl+[ and goes to English,
+# and it must not reach the pane as ESC (docs/input-source.md).
+keybind = ctrl+shift+bracket_left=ignore
 # Same for alt+s (herdr workspace-jump): ESC s is how a terminal spells alt+s.
 keybind = alt+key_s=text:\x1bs
 

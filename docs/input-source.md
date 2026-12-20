@@ -10,6 +10,7 @@ is reached through `macism`, a small command-line switcher that Karabiner runs. 
 |-----|-----------------|--------|
 | `caps lock` | `right option` tap | Ongeul toggles Korean ↔ English. In Japanese it goes back to Ongeul (Korean) through `macism`. |
 | `shift+cmd+space` | runs `macism` | Ongeul → Japanese. From Japanese back to Ongeul (Korean). |
+| `ctrl+a` in Ghostty | `ctrl+shift+[`, then `ctrl+a` | Ongeul goes to English, then herdr gets its prefix. It stays in English afterwards. |
 
 ## Why Ongeul
 
@@ -43,7 +44,8 @@ Ongeul keeps Korean and English in one input source, so there is no OS switch to
    Karabiner.
 4. Make right option the toggle, then restart the input method and select it again:
    `defaults write io.github.hiking90.inputmethod.Ongeul toggleKey rightOption`, `pkill -x Ongeul`.
-   Ongeul also turns ESC into "English" by default (Vim mode); `escapeToEnglish` turns that off.
+   Ongeul also turns ESC into "English" by default (Vim mode); `escapeToEnglish` turns that off,
+   but the Ghostty `ctrl+a` rule below needs it on.
 5. Put `macism` at `~/.local/bin/macism`. This repo does not install it.
 
 ## Karabiner details
@@ -53,6 +55,10 @@ Ongeul keeps Korean and English in one input source, so there is no OS switch to
 - One keyboard (vendor 1133, product 49312) has `ignore: true`, so no rule applies to it.
 - Both Japanese directions run `macism`, check the source after 0.1 s and select again if needed:
   Ongeul undoes a switch made within 0.6 s of its English toggle. Coming back always lands in Korean.
+- `ctrl+a` in Ghostty forces English through Ongeul's Vim support: `ctrl+[` in Korean mode switches to
+  English (never a toggle) without an OS switch. Shift is added so Ghostty can `ignore` it without
+  losing the real `ctrl+[`. The 50 ms hold lets Ongeul commit a half-typed syllable before the prefix
+  goes out. It needs Ongeul's `escapeToEnglish` on, and does nothing in Japanese.
 - Right option itself is not remapped, so tapping it toggles Ongeul too.
 
 ## Known limits
@@ -60,7 +66,7 @@ Ongeul keeps Korean and English in one input source, so there is no OS switch to
 - ko → en right after switching apps still fails about one time in ten in the VM. Ongeul restores a
   per-app mode when an app activates, which is the suspect; unconfirmed.
 - herdr's `switch_ascii_input_source_in_prefix` is off, because it switches the source through the
-  same API. Prefix keys typed in Korean mode are not verified. Turn it back on if they stop working.
+  same API. The Karabiner `ctrl+a` rule does that job.
 - The cursor-side 한/A indicator is off here (`TSMLanguageIndicatorEnabled=false`), so a switch
   shows only in the menu bar.
 - Ongeul is young (single maintainer, 0.x). It sees every key you type, like any input method.

@@ -82,7 +82,7 @@ keybind = ctrl+shift+tab=text:\x01p
 keybind = cmd+left=text:\x01\x01
 
 # Shift+Enter → newline (sends Alt+Enter sequence)
-keybind = shift+enter=text:\x1b\x0d
+# keybind = shift+enter=text:\x1b\x0d
 
 # Prompt jump (shell integration)
 keybind = cmd+up=jump_to_prompt:-1

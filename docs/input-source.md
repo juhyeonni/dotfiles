@@ -2,14 +2,14 @@
 
 Korean/English switching happens **inside one input method**, Ongeul
 ([hiking90/ongeul](https://github.com/hiking90/ongeul)). Japanese stays on Apple's input method and
-is reached with the OS-native 英数/かな keys. Karabiner
-(`home/dot_config/karabiner/karabiner.json`) is the only program involved; Hammerspoon no longer
-switches anything (`home/dot_hammerspoon/init.lua` is a stub that explains why).
+is reached through `macism`, a small command-line switcher that Karabiner runs. The rules live in
+`home/dot_config/karabiner/karabiner.json`; Hammerspoon no longer switches anything
+(`home/dot_hammerspoon/init.lua` is a stub that explains why).
 
 | Key | Karabiner sends | Result |
 |-----|-----------------|--------|
-| `caps lock` | `shift+space` | Ongeul toggles Korean ↔ English. In Japanese it leaves Japanese for the Ongeul mode you were in before. |
-| `shift+cmd+space` | `japanese_kana` / `japanese_eisuu` | Ongeul → Japanese. From Japanese back to the Ongeul mode (Korean or English) you left. |
+| `caps lock` | `right option` tap | Ongeul toggles Korean ↔ English. In Japanese it goes back to Ongeul (Korean) through `macism`. |
+| `shift+cmd+space` | runs `macism` | Ongeul → Japanese. From Japanese back to Ongeul (Korean). |
 
 ## Why Ongeul
 
@@ -39,22 +39,21 @@ Ongeul keeps Korean and English in one input source, so there is no OS switch to
 2. System Settings → Keyboard → Input Sources → Edit… → `+` → add **Ongeul (Korean)** and
    **Ongeul (English)**. Third-party input methods cannot be enabled from a script, only from this
    dialog. Keep Apple's Korean source as a fallback; ABC cannot be removed anyway.
-3. Grant Accessibility to Ongeul (it watches Shift+Space with an event tap) and Input Monitoring to
+3. Grant Accessibility to Ongeul (it watches the toggle key with an event tap) and Input Monitoring to
    Karabiner.
-4. Make Shift+Space the toggle, then restart the input method and select it again:
-   `defaults write io.github.hiking90.inputmethod.Ongeul toggleKey shiftSpace`, `pkill -x Ongeul`.
+4. Make right option the toggle, then restart the input method and select it again:
+   `defaults write io.github.hiking90.inputmethod.Ongeul toggleKey rightOption`, `pkill -x Ongeul`.
    Ongeul also turns ESC into "English" by default (Vim mode); `escapeToEnglish` turns that off.
+5. Put `macism` at `~/.local/bin/macism`. This repo does not install it.
 
 ## Karabiner details
 
 - The old `caps_lock → f19` was in the profile's top level and in each keyboard under `devices[]`.
   Both are gone; a leftover device entry silently wins over a complex rule.
 - One keyboard (vendor 1133, product 49312) has `ignore: true`, so no rule applies to it.
-- Going Ongeul → Japanese stores the mode in the Karabiner variable `ongeul_prev_mode`. Coming back
-  presses 英数 (ABC) first and selects the stored source 300 ms later through
-  `to_delayed_action`. Selecting Ongeul straight from Japanese failed almost every time in testing,
-  going through ABC first did not. The variable resets when Karabiner restarts.
-- Right option is unmapped.
+- Both Japanese directions run `macism`, check the source after 0.1 s and select again if needed:
+  Ongeul undoes a switch made within 0.6 s of its English toggle. Coming back always lands in Korean.
+- Right option itself is not remapped, so tapping it toggles Ongeul too.
 
 ## Known limits
 

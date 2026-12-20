@@ -30,8 +30,8 @@ Popups:
 | `prefix+ctrl+c` | Claude Code |
 | `prefix+alt+t` | Shell |
 
-Ghostty sends `cmd+t` (new tab), `cmd+w` (close workspace), `ctrl+tab` / `ctrl+shift+tab`
-(next / previous tab) as prefix sequences, and `shift+enter` as a newline for agents.
+Ghostty sends `cmd+t` (new tab), `cmd+w` (close workspace) and `ctrl+tab` / `ctrl+shift+tab`
+(next / previous tab) as prefix sequences.
 
 ## workspace-jump
 

@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# Tests for home/dot_config/herdr/scripts/executable_workspace-jump.sh against a fake HOME and
+# fake herdr, fzf, nc, gh, ghq and zoxide.
+# Run: bash tests/workspace-jump.bash
+
+repo="$(cd "$(dirname "$0")/.." && pwd -P)"
+script="$repo/home/dot_config/herdr/scripts/executable_workspace-jump.sh"
+tmp="$(mktemp -d)"
+tmp="$(cd "$tmp" && pwd -P)"
+trap 'rm -rf "$tmp"' EXIT
+
+# Resolve jq before HOME moves: a mise shim would install it again under the fake HOME.
+jq_bin="$( { command -v mise >/dev/null && mise which jq 2>/dev/null; } || command -v jq)"
+
+export HOME="$tmp/home" FAKE="$tmp/fake" WSJ_STATE="$tmp/state"
+export XDG_CACHE_HOME="$tmp/cache" XDG_STATE_HOME="$tmp/xdg-state" HERDR_SOCKET_PATH="$tmp/herdr.sock"
+unset XDG_CONFIG_HOME GIT_DIR
+mkdir -p "$HOME" "$tmp/bin"
+printf '[ghq]\n\troot = %s/ghq\n' "$tmp" >"$HOME/.gitconfig"
+ln -s "$jq_bin" "$tmp/bin/jq"
+
+cat >"$tmp/bin/herdr" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >>"$FAKE/calls"
+edit() { jq "$2" "$FAKE/$1.json" >"$FAKE/$1.new" && mv "$FAKE/$1.new" "$FAKE/$1.json"; }
+case "$1 $2" in
+'workspace list' | 'tab list' | 'pane list' | 'agent list') cat "$FAKE/$1s.json" ;;
+'workspace close') edit workspaces "del(.result.workspaces[] | select(.workspace_id == \"$3\"))" ;;
+'workspace create') echo '{"result":{"workspace":{"workspace_id":"new"}}}' ;;
+'pane get') jq "{result:{pane:(.result.panes[] | select(.pane_id == \"$3\"))}}" "$FAKE/panes.json" ;;
+'pane process-info') cat "$FAKE/proc/$4.json" ;;
+'pane close')
+  edit panes "del(.result.panes[] | select(.pane_id == \"$3\"))"
+  edit agents "del(.result.agents[] | select(.pane_id == \"$3\"))"
+  # herdr drops a workspace with its last pane.
+  edit workspaces ".result.workspaces |= map(select(.workspace_id as \$w |
+    \$p[0].result.panes | any(.workspace_id == \$w)))" 2>/dev/null ||
+    { jq --slurpfile p "$FAKE/panes.json" '.result.workspaces |= map(select(.workspace_id as $w |
+      $p[0].result.panes | any(.workspace_id == $w)))' "$FAKE/workspaces.json" >"$FAKE/workspaces.new" &&
+      mv "$FAKE/workspaces.new" "$FAKE/workspaces.json"; }
+  ;;
+esac
+EOF
+cat >"$tmp/bin/fzf" <<'EOF'
+#!/usr/bin/env bash
+cat >"$FAKE/fzf-input"
+[[ -n ${FZF_PICK:-} ]] && grep -F -- "$FZF_PICK" "$FAKE/fzf-input" | head -n1
+EOF
+cat >"$tmp/bin/nc" <<'EOF'
+#!/usr/bin/env bash
+cat >>"$FAKE/nc"
+echo '{"id":"x","result":{}}'
+EOF
+# Lines are "owner/name" or "owner/name archived".
+cat >"$tmp/bin/gh" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >>"$FAKE/gh-calls"
+[[ -e $FAKE/gh-fail ]] && { echo 'not logged in' >&2; exit 1; }
+if [[ " $* " == *' --no-archived '* ]]; then
+  grep -v ' archived$' "$FAKE/gh-repos"
+else
+  sed 's/ archived$//' "$FAKE/gh-repos"
+fi
+EOF
+cat >"$tmp/bin/ghq" <<'EOF'
+#!/usr/bin/env bash
+root="$(git config --get ghq.root)"
+case "$1" in
+root) echo "$root" ;;
+list)
+  if [[ ${3:-} == -e ]]; then echo "$root/github.com/$4"
+  else find "$root" -mindepth 3 -maxdepth 3 -type d 2>/dev/null; fi ;;
+get)
+  echo "get $2" >>"$FAKE/ghq-calls"
+  mkdir -p "$root/github.com/$2" ;;
+esac
+EOF
+cat >"$tmp/bin/zoxide" <<'EOF'
+#!/usr/bin/env bash
+[[ $1 == query ]] && cat "$FAKE/zoxide" 2>/dev/null
+exit 0
+EOF
+chmod +x "$tmp/bin"/*
+export PATH="$tmp/bin:$PATH"
+
+proj="$tmp/proj"
+
+# One workspace w1 rooted at $proj: tab 1 holds an agent and a shell, tab 2 an editor.
+reset() {
+  rm -rf "$FAKE" "$WSJ_STATE" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$tmp/ghq"
+  mkdir -p "$FAKE/proc" "$WSJ_STATE" "$proj" "$tmp/ghq"
+  : >"$FAKE/calls"
+  : >"$FAKE/gh-repos"
+  cat >"$FAKE/workspaces.json" <<EOF
+{"result":{"workspaces":[{"workspace_id":"w1","focused":false,"agent_status":"idle","tokens":{"ws_root":"$proj"}}]}}
+EOF
+  echo '{"result":{"tabs":[{"tab_id":"w1:t1","workspace_id":"w1"},{"tab_id":"w1:t2","workspace_id":"w1"}]}}' >"$FAKE/tabs.json"
+  cat >"$FAKE/panes.json" <<EOF
+{"result":{"panes":[
+  {"pane_id":"w1:p3","tab_id":"w1:t2","workspace_id":"w1","cwd":"$proj"},
+  {"pane_id":"w1:p1","tab_id":"w1:t1","workspace_id":"w1","cwd":"$proj"},
+  {"pane_id":"w1:p2","tab_id":"w1:t1","workspace_id":"w1","cwd":"$proj"}]}}
+EOF
+  agent idle
+  proc w1:p2 /bin/zsh
+  proc w1:p3 nvim
+}
+agent() {
+  cat >"$FAKE/agents.json" <<EOF
+{"result":{"agents":[{"pane_id":"w1:p1","tab_id":"w1:t1","workspace_id":"w1","agent":"claude","agent_status":"$1","terminal_title_stripped":"fix the bug","cwd":"$proj"}]}}
+EOF
+}
+proc() {
+  cat >"$FAKE/proc/$1.json" <<EOF
+{"result":{"process_info":{"shell_pid":1,"foreground_process_group_id":2,"foreground_processes":[{"pid":2,"argv0":"$2"}]}}}
+EOF
+}
+
+fails=0
+fail() {
+  printf 'FAIL %s\n  %s\n' "$1" "$2"
+  ((fails++))
+}
+has() { [[ $3 == *"$2"* ]] || fail "$1" "missing [$2] in: $3"; }
+lacks() { [[ $3 != *"$2"* ]] || fail "$1" "unexpected [$2] in: $3"; }
+plain() { sed $'s/\e\\[[0-9;]*m//g'; }
+# Waits for the script's background jobs, which outlive it.
+settle() { sleep 0.5; }
+
+panes() { bash "$script" --panes "$proj" | plain; }
+
+# AC1
+reset
+out="$(panes)"
+has 'AC1 agent' 'fix the bug' "$out"
+has 'AC1 shell' 'zsh' "$out"
+has 'AC1 editor' 'nvim' "$out"
+order="$(awk -F'\t' '{ printf "%s ", $4 }' <<<"$out")"
+[[ $order == 'w1:p1 w1:p2 w1:p3 ' ]] || fail 'AC1 order' "$order"
+
+# AC5
+reset
+printf '%s\n' "$proj" >"$FAKE/zoxide"
+cat >"$tmp/bin/fzf.pick-pane" <<EOF
+#!/usr/bin/env bash
+cat >/dev/null
+[[ -e "$tmp/picked" ]] && exit 0
+touch "$tmp/picked"
+printf '%s\n' "$proj" >"\$WSJ_STATE/panes"
+printf ' \tt1  zsh\tpane\tw1:p2\n'
+EOF
+chmod +x "$tmp/bin/fzf.pick-pane"
+mkdir -p "$tmp/pick" && ln -sf "$tmp/bin/fzf.pick-pane" "$tmp/pick/fzf"
+PATH="$tmp/pick:$PATH" timeout 10 bash "$script" >/dev/null 2>&1 </dev/null
+settle
+has 'AC5 tab' 'tab focus w1:t1' "$(cat "$FAKE/calls")"
+has 'AC5 pane' '"method":"pane.focus","params":{"pane_id":"w1:p2"}' "$(cat "$FAKE/nc" 2>/dev/null)"
+
+if ((fails)); then
+  echo "$fails failed"
+  exit 1
+fi
+echo 'all passed'

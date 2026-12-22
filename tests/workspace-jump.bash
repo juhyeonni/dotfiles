@@ -28,7 +28,7 @@ case "$1 $2" in
 'workspace close') edit workspaces "del(.result.workspaces[] | select(.workspace_id == \"$3\"))" ;;
 'workspace create') echo '{"result":{"workspace":{"workspace_id":"new"}}}' ;;
 'pane get') jq "{result:{pane:(.result.panes[] | select(.pane_id == \"$3\"))}}" "$FAKE/panes.json" ;;
-'pane process-info') cat "$FAKE/proc/$4.json" ;;
+'pane process-info') cat "$FAKE/proc/$4.json" 2>/dev/null ;;
 'pane close')
   edit panes "del(.result.panes[] | select(.pane_id == \"$3\"))"
   edit agents "del(.result.agents[] | select(.pane_id == \"$3\"))"
@@ -90,6 +90,7 @@ reset() {
   rm -rf "$FAKE" "$WSJ_STATE" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$tmp/ghq"
   mkdir -p "$FAKE/proc" "$WSJ_STATE" "$proj" "$tmp/ghq"
   : >"$FAKE/calls"
+  printf '%s\n' "$proj" >"$WSJ_STATE/panes"
   : >"$FAKE/gh-repos"
   cat >"$FAKE/workspaces.json" <<EOF
 {"result":{"workspaces":[{"workspace_id":"w1","focused":false,"agent_status":"idle","tokens":{"ws_root":"$proj"}}]}}
@@ -155,6 +156,61 @@ PATH="$tmp/pick:$PATH" timeout 10 bash "$script" >/dev/null 2>&1 </dev/null
 settle
 has 'AC5 tab' 'tab focus w1:t1' "$(cat "$FAKE/calls")"
 has 'AC5 pane' '"method":"pane.focus","params":{"pane_id":"w1:p2"}' "$(cat "$FAKE/nc" 2>/dev/null)"
+
+closes() { bash "$script" --on-close "$1"; }
+pane_row() { printf ' \tt1  x\t%s\t%s' "$1" "$2"; }
+calls() { cat "$FAKE/calls"; }
+
+# AC2
+reset
+panes >/dev/null
+printf '%s\n' "$proj" >"$WSJ_STATE/panes"
+out="$(closes "$(pane_row pane w1:p2)")"
+has 'AC2 idle shell' 'execute-silent(herdr pane close w1:p2' "$out"
+lacks 'AC2 idle shell prompt' 'confirm' "$out"
+out="$(closes "$(pane_row pane w1:p3)")"
+has 'AC2 editor' '--confirm-close pane w1:p3' "$out"
+rm "$FAKE/proc/w1:p3.json"
+has 'AC2 unknown program' '--confirm-close pane w1:p3' "$(closes "$(pane_row pane w1:p3)")"
+
+# AC3
+for s in working blocked; do
+  reset
+  agent "$s"
+  has "AC3 $s" '--confirm-close pane w1:p1' "$(closes "$(pane_row agent w1:p1)")"
+done
+for s in idle 'done'; do
+  reset
+  agent "$s"
+  has "AC3 $s" 'execute-silent(herdr pane close w1:p1' "$(closes "$(pane_row agent w1:p1)")"
+done
+reset
+echo n | bash "$script" --confirm-close pane w1:p1 >/dev/null
+lacks 'AC3 answer n' 'pane close' "$(calls)"
+echo y | bash "$script" --confirm-close pane w1:p1 >/dev/null
+has 'AC3 answer y' 'pane close w1:p1' "$(calls)"
+
+# AC4
+reset
+herdr pane close w1:p2
+out="$(panes)"
+lacks 'AC4 closed pane' 'w1:p2' "$out"
+has 'AC4 other pane' 'w1:p3' "$out"
+has 'AC4 workspace stays' "$proj" "$(bash "$script" --list)"
+printf '%s\n' "$proj" >"$WSJ_STATE/panes"
+has 'AC4 reload' '--panes' "$(closes "$(pane_row pane w1:p3)")"
+has 'AC4 back rebuilds' '--list' "$(bash "$script" --on-left)"
+herdr pane close w1:p1
+herdr pane close w1:p3
+lacks 'AC4 last pane' "open"$'\t'"$proj" "$(bash "$script" --list)"
+
+# AC11
+ws_row() { printf '\033[32mo\033[0m\tproj\topen\t%s' "$proj"; }
+reset
+out="$(closes "$(ws_row)")"
+has 'AC11 idle' 'execute-silent(herdr workspace close w1' "$out"
+jq '.result.workspaces[0].agent_status = "working"' "$FAKE/workspaces.json" >"$FAKE/w" && mv "$FAKE/w" "$FAKE/workspaces.json"
+has 'AC11 working' '--confirm-close workspace w1' "$(closes "$(ws_row)")"
 
 if ((fails)); then
   echo "$fails failed"

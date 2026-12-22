@@ -20,7 +20,7 @@ SELF="$(printf %q "$0")"
 # short enough for the list half of the popup.
 STATUS_LEGEND=$'\e[32m●\e[0m ready  \e[33m◐\e[0m working  \e[31m◉\e[0m blocked  \e[2m○\e[0m none'
 LEGEND='enter go   → agents   ^x close'
-PANE_LEGEND='enter go   ← back'
+PANE_LEGEND='enter go   ^x close   ← back'
 SHELLS='["zsh","bash","sh","fish"]'
 PREVIEW_WINDOW='right,45%,border-left'
 CURRENT_MARK='  (current)'
@@ -59,21 +59,53 @@ plus_rows() {
   printf ' \t+ clone %s\tget\t%s\n \t+ create %s\tcreate\t%s\n' "$q" "$q" "$q" "$q"
 }
 
-# ctrl-x closes the open workspace under the cursor; rows not marked open do nothing.
-# The workspace is found through ws_roots, the same lookup that marks the row as open.
-# Only a working agent gets a prompt, which needs the terminal: execute, not execute-silent.
+# ctrl-x closes the pane or the open workspace under the cursor; other rows do nothing.
+# Only a busy target gets a prompt, which needs the terminal: execute, not execute-silent.
 on_close() {
-  local glyph p ws id
-  IFS=$'\t' read -r glyph _ _ p <<<"$1"
-  [[ -n ${glyph// /} ]] || return 0
-  ws="$(ws_roots | awk -F'\t' -v p="$p" '$3 == p { print $1 "\t" $4; exit }')"
-  [[ -n $ws ]] || return 0
-  id="$(printf %q "${ws%%$'\t'*}")"
-  if [[ ${ws#*$'\t'} == working ]]; then
-    echo "execute($SELF --confirm-close $id)+reload($SELF --list)"
+  local glyph kind p
+  IFS=$'\t' read -r glyph _ kind p <<<"$1"
+  case "$kind" in
+  pane | agent) close_pane "$p" ;;
+  open) [[ -z ${glyph// /} ]] || close_workspace "$p" ;;
+  esac
+}
+
+# $1 is pane or workspace, $2 its id, $3 whether to ask first, $4 the command that reloads the list.
+# The reload goes last in the colon form, so a ")" in a path cannot cut it short.
+close_action() {
+  local id
+  id="$(printf %q "$2")"
+  if (($3)); then
+    echo "execute($SELF --confirm-close $1 $id)+reload:$4"
     return
   fi
-  echo "execute-silent(herdr workspace close $id >/dev/null)+reload($SELF --list)"
+  echo "execute-silent(herdr $1 close $id >/dev/null)+reload:$4"
+}
+
+# The workspace is found through ws_roots, the same lookup that marks the row as open.
+close_workspace() {
+  local ws ask=0
+  ws="$(ws_roots | awk -F'\t' -v p="$1" '$3 == p { print $1 "\t" $4; exit }')"
+  [[ -n $ws ]] || return 0
+  [[ ${ws#*$'\t'} == working ]] && ask=1
+  close_action workspace "${ws%%$'\t'*}" "$ask" "$SELF --list"
+}
+
+# Read at the keypress, not from the list: an agent may have started working since.
+# `stale` makes ← rebuild the workspace list, which may still name what was closed.
+close_pane() {
+  local status ask=1 busy prog
+  status="$(herdr agent list |
+    jq -r --arg p "$1" '.result.agents[]? | select(.pane_id == $p) | .agent_status // "unknown"')"
+  case "$status" in
+  idle | done) ask=0 ;;
+  '')
+    set_program "$1"
+    ask=$busy
+    ;;
+  esac
+  touch "$WSJ_STATE/stale"
+  close_action pane "$1" "$ask" "$SELF --panes $(printf %q "$(<"$WSJ_STATE/panes")")"
 }
 
 # → on an open workspace swaps the list for its panes; ← brings the workspaces back.
@@ -95,16 +127,23 @@ on_left() {
     echo backward-char
     return
   fi
-  rm -f "$WSJ_STATE/panes"
-  echo "change-prompt(workspace > )+clear-query+change-preview-window($PREVIEW_WINDOW)+reload:cat $(printf %q "$WSJ_STATE/list")"
+  local source
+  source="cat $(printf %q "$WSJ_STATE/list")"
+  [[ -e $WSJ_STATE/stale ]] && source="$SELF --list"
+  rm -f "$WSJ_STATE/panes" "$WSJ_STATE/stale"
+  echo "change-prompt(workspace > )+clear-query+change-preview-window($PREVIEW_WINDOW)+reload:$source"
 }
 
 confirm_close() {
   local key
-  printf 'The agent in this workspace is working. Close it anyway? [y/N] '
+  if [[ $1 == workspace ]]; then
+    printf 'The agent in this workspace is working. Close it anyway? [y/N] '
+  else
+    printf 'This pane is busy. Close it anyway? [y/N] '
+  fi
   read -rsn1 key
   [[ $key == y ]] || return 0
-  herdr workspace close "$1" >/dev/null
+  herdr "$1" close "$2" >/dev/null
 }
 
 case "${1:-}" in
@@ -112,7 +151,7 @@ case "${1:-}" in
 --on-change) on_change; exit ;;
 --on-right) on_right "$2"; exit ;;
 --on-left) on_left; exit ;;
---confirm-close) confirm_close "$2"; exit ;;
+--confirm-close) confirm_close "$2" "$3"; exit ;;
 --plus) plus_rows; exit ;;
 # The preview runs on every cursor move, so it reads the cache before any of the setup below.
 --preview)
@@ -425,7 +464,7 @@ trap 'rm -rf "$WSJ_STATE"' EXIT
 refresh_ghq_cache </dev/null >/dev/null 2>&1 &
 
 while true; do
-  rm -f "$WSJ_STATE/plus" "$WSJ_STATE/panes"
+  rm -f "$WSJ_STATE/plus" "$WSJ_STATE/panes" "$WSJ_STATE/stale"
   # Streamed, so the popup opens at once and later rows (zoxide, ghq) fill in behind the first.
   sel="$(build_list | tee "$WSJ_STATE/list" | fzf \
     --delimiter='\t' --with-nth=1,2 --nth=2 --tabstop=2 --ansi \

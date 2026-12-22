@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Project entry point (replaces sesh): focus the workspace for the picked path, create it if absent.
 # One list: open workspaces (marked with their agent status) first, by recency, then
-# recently opened, then zoxide and ghq, then GitHub repositories that are not cloned yet.
+# recently opened, then zoxide and ghq. ctrl-g lists GitHub repositories that are not cloned yet.
 # When the query matches nothing, the list offers `+ clone <query>` and `+ create <query>` instead.
 #
 # Duplicates are judged by path, not label (~/work/api and ~/oss/api share a basename).
@@ -19,7 +19,8 @@ SELF="$(printf %q "$0")"
 # The status legend sits on a footer line of its own, so the border label (keys and count) stays
 # short enough for the list half of the popup.
 STATUS_LEGEND=$'\e[32m●\e[0m ready  \e[33m◐\e[0m working  \e[31m◉\e[0m blocked  \e[2m○\e[0m none'
-LEGEND='enter go   → agents   ^x close'
+LEGEND='enter go   → panes   ^g github   ^x close'
+GITHUB_LEGEND='enter clone   ← back'
 PANE_LEGEND='enter go   ^x close   ← back'
 SHELLS='["zsh","bash","sh","fish"]'
 PREVIEW_WINDOW='right,45%,border-left'
@@ -33,6 +34,10 @@ CURRENT_MARK='  (current)'
 on_result() {
   if [[ -e $WSJ_STATE/panes ]]; then
     echo "change-border-label: $PANE_LEGEND   $FZF_MATCH_COUNT panes "
+    return
+  fi
+  if [[ -e $WSJ_STATE/github ]]; then
+    echo "change-border-label: $GITHUB_LEGEND   $FZF_MATCH_COUNT repos "
     return
   fi
   if [[ -e $WSJ_STATE/plus ]]; then
@@ -122,15 +127,22 @@ on_right() {
   echo "change-prompt($label > )+clear-query+change-preview-window(hidden)+reload:$SELF --panes $(printf %q "$p")"
 }
 
+# ctrl-g swaps whatever the list shows for the GitHub repositories.
+on_github() {
+  rm -f "$WSJ_STATE/panes" "$WSJ_STATE/plus"
+  touch "$WSJ_STATE/github"
+  echo "enable-search+change-prompt(github > )+clear-query+change-preview-window(hidden)+change-border-label( fetching from GitHub... )+reload:$SELF --github"
+}
+
 on_left() {
-  if [[ ! -e $WSJ_STATE/panes ]]; then
+  if [[ ! -e $WSJ_STATE/panes && ! -e $WSJ_STATE/github ]]; then
     echo backward-char
     return
   fi
   local source
   source="cat $(printf %q "$WSJ_STATE/list")"
   [[ -e $WSJ_STATE/stale ]] && source="$SELF --list"
-  rm -f "$WSJ_STATE/panes" "$WSJ_STATE/stale"
+  rm -f "$WSJ_STATE/panes" "$WSJ_STATE/github" "$WSJ_STATE/stale"
   echo "change-prompt(workspace > )+clear-query+change-preview-window($PREVIEW_WINDOW)+reload:$source"
 }
 
@@ -151,6 +163,7 @@ case "${1:-}" in
 --on-change) on_change; exit ;;
 --on-right) on_right "$2"; exit ;;
 --on-left) on_left; exit ;;
+--on-github) on_github; exit ;;
 --confirm-close) confirm_close "$2" "$3"; exit ;;
 --plus) plus_rows; exit ;;
 # The preview runs on every cursor move, so it reads the cache before any of the setup below.
@@ -172,7 +185,6 @@ GHQ_ROOT="$(git config --get ghq.root)"
 GHQ_ROOT="${GHQ_ROOT/#\~/$HOME}"
 [[ -n $GHQ_ROOT ]] || GHQ_ROOT="$(ghq root)"
 GHQ_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/herdr/ghq-list"
-GH_CACHE="${GHQ_CACHE%/*}/gh-repos"
 
 ghq_list() {
   [[ -s $GHQ_CACHE ]] && { cat "$GHQ_CACHE"; return; }
@@ -188,22 +200,6 @@ refresh_ghq_cache() {
   tmp="$(mktemp)" || return 0
   ghq list -p >"$tmp" && mv "$tmp" "$GHQ_CACHE"
 }
-# The user's GitHub repositories, for the rows at the bottom. Listing them takes seconds, so only
-# the cache is ever read; a failed or signed-out gh leaves it as it was. Clones outside ghq (a
-# dotfiles repo, say) are found by the origin of the paths visited, and dropped here.
-refresh_gh_cache() {
-  local repos cloned tmp p
-  trap '' HUP
-  repos="$(gh repo list --no-archived --limit 1000 --json nameWithOwner -q '.[].nameWithOwner')" || return 0
-  cloned="$({ cat "$MRU_FILE"; zoxide query -l; } 2>/dev/null | grep -v "^$GHQ_ROOT/" |
-    while IFS= read -r p; do git -C "$p" remote get-url origin 2>/dev/null; done |
-    sed -nE 's#\.git$##; s#^.*github\.com[:/]([^/]+/[^/]+)$#\1#p')"
-  mkdir -p "${GH_CACHE%/*}"
-  tmp="$(mktemp)" || return 0
-  printf '%s\n' "$repos" | grep -vixF -f <(printf '%s\n' "$cloned") >"$tmp"
-  mv "$tmp" "$GH_CACHE"
-}
-
 # zoxide exposes no last-access time, and its score is rank (cumulative hits) x a recency multiplier,
 # which cancels out within a session and degrades to frequency order. Track "recently opened" here.
 MRU_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/herdr/workspace-mru"
@@ -370,15 +366,23 @@ ws_roots() {
   done <<<"$rows"
 }
 
-# A repository cloned since the last refresh is skipped by its ghq directory.
-github_rows() {
-  local r
-  [[ -f $GH_CACHE ]] || return 0
-  while IFS= read -r r; do
-    if [[ -n $r && ! -d $GHQ_ROOT/github.com/$r ]]; then
-      printf ' \t%-20s \e[2m%s  github\e[0m\tget\t%s\n' "${r##*/}" "$r" "$r"
-    fi
-  done <"$GH_CACHE"
+# The user's GitHub repositories that are not cloned yet, fetched only on ctrl-g because it takes
+# seconds. Clones outside ghq (a dotfiles repo, say) are found by the origin of the paths visited.
+list_github() {
+  local repos cloned p r
+  if ! repos="$(gh repo list --no-archived --limit 1000 --json nameWithOwner -q '.[].nameWithOwner' 2>/dev/null)"; then
+    printf ' \tgh repo list failed, check gh auth status\tnone\t-\n'
+    return
+  fi
+  cloned="$({ cat "$MRU_FILE"; zoxide query -l; } 2>/dev/null | grep -v "^$GHQ_ROOT/" |
+    while IFS= read -r p; do git -C "$p" remote get-url origin 2>/dev/null; done |
+    sed -nE 's#\.git$##; s#^.*github\.com[:/]([^/]+/[^/]+)$#\1#p')"
+  grep -vixF -f <(printf '%s\n' "$cloned") <<<"$repos" |
+    while IFS= read -r r; do
+      if [[ -n $r && ! -d $GHQ_ROOT/github.com/$r ]]; then
+        printf ' \t%-20s \e[2m%s\e[0m\tget\t%s\n' "${r##*/}" "$r" "$r"
+      fi
+    done
 }
 
 # The current workspace closes the open group, marked, so its agents show in the preview too.
@@ -408,7 +412,6 @@ build_list() {
         render "$status" "$p"
       fi
     done
-  github_rows
 }
 
 mru_add() {
@@ -485,16 +488,16 @@ case "${1:-}" in
 --on-close) on_close "$2"; exit ;;
 --list) build_list | tee "$WSJ_STATE/list"; exit ;;
 --panes) list_panes "$2"; exit ;;
+--github) list_github; exit ;;
 esac
 
 export WSJ_STATE
 WSJ_STATE="$(mktemp -d)" || exit 1
 trap 'rm -rf "$WSJ_STATE"' EXIT
 refresh_ghq_cache </dev/null >/dev/null 2>&1 &
-refresh_gh_cache </dev/null >/dev/null 2>&1 &
 
 while true; do
-  rm -f "$WSJ_STATE/plus" "$WSJ_STATE/panes" "$WSJ_STATE/stale"
+  rm -f "$WSJ_STATE/plus" "$WSJ_STATE/panes" "$WSJ_STATE/github" "$WSJ_STATE/stale"
   # Streamed, so the popup opens at once and later rows (zoxide, ghq) fill in behind the first.
   sel="$(build_list | tee "$WSJ_STATE/list" | fzf \
     --delimiter='\t' --with-nth=1,2 --nth=2 --tabstop=2 --ansi \
@@ -506,6 +509,7 @@ while true; do
     --preview "$SELF --preview {3} {4}" --preview-window="$PREVIEW_WINDOW" \
     --bind "right:transform:$SELF --on-right {}" \
     --bind "left:transform:$SELF --on-left" \
+    --bind "ctrl-g:transform:$SELF --on-github" \
     --bind "result:transform:$SELF --on-result" \
     --bind "change:transform:$SELF --on-change" \
     --bind "ctrl-x:transform:$SELF --on-close {}")"
@@ -513,6 +517,7 @@ while true; do
   [[ -n $sel ]] || exit 0 # ESC
   IFS=$'\t' read -r _ _ kind arg <<<"$sel"
   case "$kind" in
+  none) ;;
   open) open_workspace "$arg" && break ;;
   agent)
     herdr agent focus "$arg" >/dev/null && mark_opened "$(<"$WSJ_STATE/panes")" && break

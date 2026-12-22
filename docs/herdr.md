@@ -40,11 +40,10 @@ Ghostty sends `cmd+t` (new tab), `cmd+w` (close workspace) and `ctrl+tab` / `ctr
 - The list: open workspaces with their agent status, most recent first and the current one last,
   marked `(current)`; then recently opened paths, zoxide and ghq. The top row is the last workspace,
   so `enter` right away goes back to it.
-- At the bottom, marked `github`: your own GitHub repositories that are not cloned yet, forks
-  included, archived ones not. `enter` clones one with `ghq get` and opens it. The list is cached in
-  `~/.cache/herdr/gh-repos` and refreshed in the background, so it appears from the second launch.
-  Without a signed-in `gh` the rows are just absent. A clone outside ghq is recognized by its
-  `origin` only if zoxide or the recent list knows its path.
+- `ctrl-g` fetches your own GitHub repositories that are not cloned yet, forks included, archived
+  ones not. It takes a few seconds and nothing is cached. `enter` clones one with `ghq get` and
+  opens it. A clone outside ghq is recognized by its `origin` only if zoxide or the recent list
+  knows its path.
 - Rows stream in, so the popup opens at once. The ghq repo list comes from
   `~/.cache/herdr/ghq-list`, refreshed in the background on every launch.
 - The right pane shows the agents of the workspace under the cursor: status, tab, role, worktree
@@ -54,6 +53,7 @@ Ghostty sends `cmd+t` (new tab), `cmd+w` (close workspace) and `ctrl+tab` / `ctr
 |-----|--------|
 | `enter` | Open or focus the workspace, or focus the pane |
 | `→` | List every pane of the open workspace under the cursor, in tab order |
+| `ctrl-g` | List the GitHub repositories to clone |
 | `←` | Back to the workspace list |
 | `ctrl-x` | Close the open workspace, or the pane in the pane list |
 

@@ -40,8 +40,8 @@ Ghostty sends `cmd+t` (new tab), `cmd+w` (close workspace) and `ctrl+tab` / `ctr
 - The list: open workspaces with their agent status, most recent first and the current one last,
   marked `(current)`; then recently opened paths, zoxide and ghq. The top row is the last workspace,
   so `enter` right away goes back to it.
-- `ctrl-g` fetches your own GitHub repositories that are not cloned yet, forks included, archived
-  ones not. It takes a few seconds and nothing is cached. `enter` clones one with `ghq get` and
+- `ctrl-g` fetches the GitHub repositories you can access (your own, organization and collaborator)
+  that are not cloned yet, forks included, archived ones not. It takes a few seconds and nothing is cached. `enter` clones one with `ghq get` and
   opens it. A clone outside ghq is recognized by its `origin` only if zoxide or the recent list
   knows its path.
 - Rows stream in, so the popup opens at once. The ghq repo list comes from

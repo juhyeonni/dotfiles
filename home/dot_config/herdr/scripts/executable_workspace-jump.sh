@@ -366,12 +366,14 @@ ws_roots() {
   done <<<"$rows"
 }
 
-# The user's GitHub repositories that are not cloned yet, fetched only on ctrl-g because it takes
+# GitHub repositories the user can access (own, organization and collaborator), archived ones and
+# cloned ones left out, newest push first. Fetched only on ctrl-g because it takes
 # seconds. Clones outside ghq (a dotfiles repo, say) are found by the origin of the paths visited.
 list_github() {
   local repos cloned p r
-  if ! repos="$(gh repo list --no-archived --limit 1000 --json nameWithOwner -q '.[].nameWithOwner' 2>/dev/null)"; then
-    printf ' \tgh repo list failed, check gh auth status\tnone\t-\n'
+  if ! repos="$(gh api --paginate 'user/repos?sort=pushed&per_page=100' \
+    --jq '.[] | select(.archived | not) | .full_name' 2>/dev/null)"; then
+    printf ' \tfetching from GitHub failed, check gh auth status\tnone\t-\n'
     return
   fi
   cloned="$({ cat "$MRU_FILE"; zoxide query -l; } 2>/dev/null | grep -v "^$GHQ_ROOT/" |

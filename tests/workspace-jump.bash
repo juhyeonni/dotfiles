@@ -51,16 +51,17 @@ cat >"$tmp/bin/nc" <<'EOF'
 cat >>"$FAKE/nc"
 echo '{"id":"x","result":{}}'
 EOF
-# Lines are "owner/name" or "owner/name archived".
+# Lines of gh-repos are "owner/name" or "owner/name archived"; --jq is applied as gh would.
 cat >"$tmp/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >>"$FAKE/gh-calls"
 [[ -e $FAKE/gh-fail ]] && { echo 'not logged in' >&2; exit 1; }
-if [[ " $* " == *' --no-archived '* ]]; then
-  grep -v ' archived$' "$FAKE/gh-repos"
-else
-  sed 's/ archived$//' "$FAKE/gh-repos"
-fi
+while (($#)); do
+  [[ $1 == --jq ]] && { filter="$2"; break; }
+  shift
+done
+jq -Rn '[inputs | split(" ") | {full_name: .[0], archived: (.[1] == "archived")}]' <"$FAKE/gh-repos" |
+  jq -r "$filter"
 EOF
 cat >"$tmp/bin/ghq" <<'EOF'
 #!/usr/bin/env bash
@@ -220,7 +221,7 @@ mkdir -p "$tmp/ghq/github.com/me/cloned" "$tmp/dots"
 git -C "$tmp/dots" init -q 2>/dev/null
 git -C "$tmp/dots" remote add origin git@github.com:me/dots.git 2>/dev/null
 printf '%s\n' "$tmp/dots" >"$FAKE/zoxide"
-printf '%s\n' me/fresh me/cloned me/dots 'me/old archived' >"$FAKE/gh-repos"
+printf '%s\n' me/fresh me/cloned me/dots 'me/old archived' org/tool >"$FAKE/gh-repos"
 bash "$script" </dev/null >/dev/null 2>&1
 settle
 lacks 'AC6 main list' 'me/fresh' "$(bash "$script" --list | plain)"
@@ -229,6 +230,7 @@ has 'AC6 ctrl-g' '--github' "$(bash "$script" --on-github)"
 has 'AC6 back' 'change-prompt(workspace > )' "$(bash "$script" --on-left)"
 out="$(github)"
 has 'AC6 uncloned' $'get\tme/fresh' "$out"
+has 'AC6 organization' $'get\torg/tool' "$out"
 lacks 'AC6 cloned under ghq' 'me/cloned' "$out"
 lacks 'AC6 cloned elsewhere' 'me/dots' "$out"
 lacks 'AC6 archived' 'me/old' "$out"
@@ -251,7 +253,7 @@ has 'AC7 open' "workspace create --cwd $tmp/ghq/github.com/me/fresh" "$(calls)"
 reset
 touch "$FAKE/gh-fail"
 out="$(bash "$script" --github 2>&1 | plain)"
-has 'AC8 message' 'gh repo list failed' "$out"
+has 'AC8 message' 'fetching from GitHub failed' "$out"
 lacks 'AC8 raw error' 'not logged in' "$out"
 
 if ((fails)); then

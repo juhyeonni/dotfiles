@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Project entry point (replaces sesh): focus the workspace for the picked path, create it if absent.
 # One list: open workspaces (marked with their agent status) first, by recency, then
-# recently opened, then zoxide and ghq.
+# recently opened, then zoxide and ghq, then GitHub repositories that are not cloned yet.
 # When the query matches nothing, the list offers `+ clone <query>` and `+ create <query>` instead.
 #
 # Duplicates are judged by path, not label (~/work/api and ~/oss/api share a basename).
@@ -172,6 +172,7 @@ GHQ_ROOT="$(git config --get ghq.root)"
 GHQ_ROOT="${GHQ_ROOT/#\~/$HOME}"
 [[ -n $GHQ_ROOT ]] || GHQ_ROOT="$(ghq root)"
 GHQ_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/herdr/ghq-list"
+GH_CACHE="${GHQ_CACHE%/*}/gh-repos"
 
 ghq_list() {
   [[ -s $GHQ_CACHE ]] && { cat "$GHQ_CACHE"; return; }
@@ -187,6 +188,22 @@ refresh_ghq_cache() {
   tmp="$(mktemp)" || return 0
   ghq list -p >"$tmp" && mv "$tmp" "$GHQ_CACHE"
 }
+# The user's GitHub repositories, for the rows at the bottom. Listing them takes seconds, so only
+# the cache is ever read; a failed or signed-out gh leaves it as it was. Clones outside ghq (a
+# dotfiles repo, say) are found by the origin of the paths visited, and dropped here.
+refresh_gh_cache() {
+  local repos cloned tmp p
+  trap '' HUP
+  repos="$(gh repo list --no-archived --limit 1000 --json nameWithOwner -q '.[].nameWithOwner')" || return 0
+  cloned="$({ cat "$MRU_FILE"; zoxide query -l; } 2>/dev/null | grep -v "^$GHQ_ROOT/" |
+    while IFS= read -r p; do git -C "$p" remote get-url origin 2>/dev/null; done |
+    sed -nE 's#\.git$##; s#^.*github\.com[:/]([^/]+/[^/]+)$#\1#p')"
+  mkdir -p "${GH_CACHE%/*}"
+  tmp="$(mktemp)" || return 0
+  printf '%s\n' "$repos" | grep -vixF -f <(printf '%s\n' "$cloned") >"$tmp"
+  mv "$tmp" "$GH_CACHE"
+}
+
 # zoxide exposes no last-access time, and its score is rank (cumulative hits) x a recency multiplier,
 # which cancels out within a session and degrades to frequency order. Track "recently opened" here.
 MRU_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/herdr/workspace-mru"
@@ -353,6 +370,17 @@ ws_roots() {
   done <<<"$rows"
 }
 
+# A repository cloned since the last refresh is skipped by its ghq directory.
+github_rows() {
+  local r
+  [[ -f $GH_CACHE ]] || return 0
+  while IFS= read -r r; do
+    if [[ -n $r && ! -d $GHQ_ROOT/github.com/$r ]]; then
+      printf ' \t%-20s \e[2m%s  github\e[0m\tget\t%s\n' "${r##*/}" "$r" "$r"
+    fi
+  done <"$GH_CACHE"
+}
+
 # The current workspace closes the open group, marked, so its agents show in the preview too.
 # fzf shows rows as they stream in and cannot start the cursor below a row that has not arrived,
 # so the top row stays "the last place you were", which behaves like alt-tab.
@@ -380,6 +408,7 @@ build_list() {
         render "$status" "$p"
       fi
     done
+  github_rows
 }
 
 mru_add() {
@@ -462,6 +491,7 @@ export WSJ_STATE
 WSJ_STATE="$(mktemp -d)" || exit 1
 trap 'rm -rf "$WSJ_STATE"' EXIT
 refresh_ghq_cache </dev/null >/dev/null 2>&1 &
+refresh_gh_cache </dev/null >/dev/null 2>&1 &
 
 while true; do
   rm -f "$WSJ_STATE/plus" "$WSJ_STATE/panes" "$WSJ_STATE/stale"

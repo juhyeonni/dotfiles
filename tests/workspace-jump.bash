@@ -212,6 +212,53 @@ has 'AC11 idle' 'execute-silent(herdr workspace close w1' "$out"
 jq '.result.workspaces[0].agent_status = "working"' "$FAKE/workspaces.json" >"$FAKE/w" && mv "$FAKE/w" "$FAKE/workspaces.json"
 has 'AC11 working' '--confirm-close workspace w1' "$(closes "$(ws_row)")"
 
+cache="$XDG_CACHE_HOME/herdr/gh-repos"
+list() { bash "$script" --list | plain; }
+# Runs the popup without picking anything, so only the background refreshes do work.
+popup() { bash "$script" </dev/null >/dev/null 2>&1; settle; }
+
+# AC6
+reset
+mkdir -p "$tmp/ghq/github.com/me/cloned" "$tmp/dots"
+git -C "$tmp/dots" init -q
+git -C "$tmp/dots" remote add origin git@github.com:me/dots.git
+printf '%s\n' "$tmp/dots" >"$FAKE/zoxide"
+printf '%s\n' me/fresh me/cloned me/dots 'me/old archived' >"$FAKE/gh-repos"
+popup
+out="$(list)"
+has 'AC6 uncloned' 'me/fresh  github' "$out"
+lacks 'AC6 cloned under ghq' 'me/cloned  github' "$out"
+lacks 'AC6 cloned elsewhere' 'me/dots  github' "$out"
+lacks 'AC6 archived' 'me/old' "$out"
+has 'AC6 last' $'get\tme/fresh' "$(tail -n1 <<<"$out")"
+
+# AC7
+reset
+mkdir -p "${cache%/*}"
+echo me/fresh >"$cache"
+echo me/fresh >"$FAKE/gh-repos"
+FZF_PICK='me/fresh' timeout 10 bash "$script" >/dev/null 2>&1 </dev/null
+settle
+has 'AC7 get' 'get me/fresh' "$(cat "$FAKE/ghq-calls" 2>/dev/null)"
+has 'AC7 open' "workspace create --cwd $tmp/ghq/github.com/me/fresh" "$(calls)"
+
+# AC8
+reset
+printf '%s\n' "$proj" >"$FAKE/zoxide"
+mkdir -p "${cache%/*}"
+echo me/kept >"$cache"
+touch "$FAKE/gh-fail"
+popup
+out="$(bash "$script" --list 2>&1 | plain)"
+has 'AC8 other rows' "$proj" "$out"
+lacks 'AC8 no error' 'not logged in' "$out"
+has 'AC8 cache kept' 'me/kept' "$(cat "$cache")"
+rm "$cache"
+popup
+out="$(bash "$script" --list 2>&1 | plain)"
+lacks 'AC8 no rows' 'github' "$out"
+has 'AC8 still lists' "$proj" "$out"
+
 if ((fails)); then
   echo "$fails failed"
   exit 1

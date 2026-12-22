@@ -40,6 +40,10 @@ Ghostty sends `cmd+t` (new tab), `cmd+w` (close workspace) and `ctrl+tab` / `ctr
 - The list: open workspaces with their agent status, most recent first and the current one last,
   marked `(current)`; then recently opened paths, zoxide and ghq. The top row is the last workspace,
   so `enter` right away goes back to it.
+- `ctrl-g` fetches the GitHub repositories you can access (your own, organization and collaborator)
+  that are not cloned yet, forks included, archived ones not. It takes a few seconds and nothing is cached. `enter` clones one with `ghq get` and
+  opens it. A clone outside ghq is recognized by its `origin` only if zoxide or the recent list
+  knows its path.
 - Rows stream in, so the popup opens at once. The ghq repo list comes from
   `~/.cache/herdr/ghq-list`, refreshed in the background on every launch.
 - The right pane shows the agents of the workspace under the cursor: status, tab, role, worktree
@@ -47,10 +51,15 @@ Ghostty sends `cmd+t` (new tab), `cmd+w` (close workspace) and `ctrl+tab` / `ctr
 
 | Key | Action |
 |-----|--------|
-| `enter` | Open or focus the workspace, or focus the agent |
-| `→` | List the agents of the open workspace under the cursor |
+| `enter` | Open or focus the workspace, or focus the pane |
+| `→` | List every pane of the open workspace under the cursor, in tab order |
+| `ctrl-g` | List the GitHub repositories to clone |
 | `←` | Back to the workspace list |
-| `ctrl-x` | Close the open workspace under the cursor (asks first if an agent is working) |
+| `ctrl-x` | Close the open workspace, or the pane in the pane list |
+
+`ctrl-x` asks first for a workspace with a working agent, and for a pane that holds a working or
+blocked agent or runs anything other than a shell. herdr closes a tab with its last pane and a
+workspace with its last tab. Tests: `bash tests/workspace-jump.bash`.
 
 When the query matches nothing, `+ clone <query>` (ghq get) and `+ create <query>` appear.
 ghq repos are labelled `owner/repo`.

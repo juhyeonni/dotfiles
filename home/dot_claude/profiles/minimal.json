@@ -1,0 +1,27 @@
+{
+  "description": "Daily work: own plugins, Firecrawl and context7 on demand",
+  "plugins": [
+    "macro-loop@juhyeonni",
+    "baton@juhyeonni",
+    "clear-draft@juhyeonni",
+    "side@juhyeonni",
+    "press@juhyeonni",
+    "unamean@juhyeonni",
+    "profile@juhyeonni",
+    "context7@claude-plugins-official"
+  ],
+  "mcp": ["jetson-firecrawl", "firecrawl"],
+  "mcpServers": {
+    "context7": { "type": "http", "url": "https://mcp.context7.com/mcp", "alwaysLoad": false }
+  },
+  "tools": [
+    "Bash", "Read", "Edit", "Write", "Agent", "Skill", "WebSearch", "WebFetch", "ToolSearch",
+    "AskUserQuestion", "Workflow", "EnterWorktree", "ExitWorktree",
+    "TaskCreate", "TaskUpdate", "TaskList", "TaskGet", "Glob", "Grep"
+  ],
+  "settings": {
+    "disableBundledSkills": true,
+    "syncClaudeAiSkills": false,
+    "syncClaudeAiPlugins": false
+  }
+}

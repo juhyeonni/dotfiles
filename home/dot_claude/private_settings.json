@@ -121,7 +121,10 @@
     "cowork-plugin-management@synced": false,
     "ui-copy-review@synced": false,
     "video-subtitles@synced": false,
-    "press@juhyeonni": true
+    "press@juhyeonni": true,
+    "cc-plugin-you-should-know@builtin": true,
+    "unamean@juhyeonni": true,
+    "profile@juhyeonni": true
   },
   "extraKnownMarketplaces": {
     "juhyeonni": {
